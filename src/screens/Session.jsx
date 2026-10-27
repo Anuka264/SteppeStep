@@ -1,17 +1,7 @@
 import { useEffect, useState } from "react";
 import { record } from "../lib/store";
-import { shuffle } from "../lib/session";
+import { shuffle, norm } from "../lib/util";
 import { say } from "../lib/speech";
-
-const norm = (t) =>
-  t.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z' ]/g, "").replace(/\s+/g, " ").trim();
-
-const ASK = {
-  mc: "Зөв хариултыг сонго",
-  type: "Англиар бич",
-  order: "Үгсийг зөв дарааллаар байрлуул",
-  listen: "Сонсоод зөв хариултыг сонго",
-};
 
 function Exercise({ item, locked, onSubmit }) {
   const [val, setVal] = useState("");
@@ -29,17 +19,13 @@ function Exercise({ item, locked, onSubmit }) {
     setSel(o);
     onSubmit(o === item.a);
   };
-  const checkText = () => {
-    const ok = [item.a, ...(item.alts || [])].some((x) => norm(x) === norm(val));
-    onSubmit(ok);
-  };
+  const checkText = () => onSubmit(norm(item.a) === norm(val));
   const checkOrder = () => onSubmit(picked.map((k) => words[k]).join(" ") === item.a);
 
   return (
     <div>
-      <p className="muted">{item.ask || ASK[item.type]}</p>
+      <p className="muted">{item.ask}</p>
       <div className="card q">
-        {item.passage && <p className="passage">{item.passage}</p>}
         {item.type === "listen" ? (
           <button className="spk" onClick={() => say(item.say)} aria-label="Сонсох">🔊</button>
         ) : (
@@ -83,9 +69,7 @@ function Exercise({ item, locked, onSubmit }) {
           <div className="slot">{picked.map((k) => words[k]).join(" ") || "\u00a0"}</div>
           <div className="tiles">
             {words.map((w, k) => (
-              <button key={k} className="tile" disabled={locked || picked.includes(k)} onClick={() => setPicked([...picked, k])}>
-                {w}
-              </button>
+              <button key={k} className="tile" disabled={locked || picked.includes(k)} onClick={() => setPicked([...picked, k])}>{w}</button>
             ))}
           </div>
           {!locked && (
@@ -100,7 +84,7 @@ function Exercise({ item, locked, onSubmit }) {
   );
 }
 
-export default function Session({ state, items, onChange, onExit }) {
+export default function Session({ state, items, unitMode, onChange, onExit, onDone }) {
   const [i, setI] = useState(0);
   const [res, setRes] = useState(null);
   const [right, setRight] = useState(0);
@@ -114,12 +98,14 @@ export default function Session({ state, items, onChange, onExit }) {
     );
   }
   if (i >= items.length) {
+    const pass = right / items.length >= 0.7;
     return (
       <div className="card res">
-        <div className="big">{right === items.length ? "🏆" : "⭐"}</div>
+        <div className="big">{right === items.length ? "🏆" : pass ? "⭐" : "💪"}</div>
         <h2>{right} / {items.length} зөв</h2>
         <p className="muted">+{right * 10} XP</p>
-        <button className="btn" onClick={onExit}>Дуусгах</button>
+        {unitMode && <p><b>{pass ? "Хичээл давлаа! Дараагийнх нээгдлээ 🎉" : "70% хэрэгтэй. Дахин оролдоод үзээрэй!"}</b></p>}
+        <button className="btn" onClick={() => onDone(right, items.length)}>Дуусгах</button>
       </div>
     );
   }
@@ -141,7 +127,7 @@ export default function Session({ state, items, onChange, onExit }) {
         <button className="back" onClick={onExit} aria-label="Гарах">✕</button>
         <div className="bar grow"><i style={{ width: (i / items.length) * 100 + "%" }} /></div>
       </div>
-      <Exercise key={item.id} item={item} locked={!!res} onSubmit={submit} />
+      <Exercise key={item.id + i} item={item} locked={!!res} onSubmit={submit} />
       {res && (
         <div className={"fb " + (res.ok ? "good" : "bad")}>
           <b>{res.ok ? "Зөв! 🎉" : "Буруу"}</b>

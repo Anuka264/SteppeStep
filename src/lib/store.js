@@ -1,6 +1,6 @@
 // Progress is kept in this browser's localStorage for now.
 // Later (Phase 2) the same shape moves to Supabase so teachers can see it.
-const KEY = "steppestep.v1";
+const KEY = "steppestep.v2";
 
 export const dstr = (offset = 0) => {
   const d = new Date();
@@ -15,8 +15,10 @@ const fresh = () => ({
   goal: 10, // questions per day
   day: dstr(),
   todayCount: 0,
+  learned: {}, // unitId: true once the lesson cards were viewed
+  passed: {}, // unitId: true once the unit practice was passed
   stats: {}, // per skill: { diff, recent[] }
-  mistakes: {}, // itemId: { box, due }
+  mistakes: {}, // question key: { box, due }
 });
 
 export function load() {
