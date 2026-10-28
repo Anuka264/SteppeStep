@@ -7,7 +7,7 @@ const GOALS = [
   { q: 40, label: "≈ 20 мин" },
 ];
 
-export default function Home({ s, onOpenUnit, onPractice, onMistakes, onGoal }) {
+export default function Home({ s, cloudOn, profile, onAccount, onOpenUnit, onPractice, onMistakes, onGoal }) {
   const pct = Math.min(100, Math.round((s.todayCount / s.goal) * 100));
   const nMistakes = Object.keys(s.mistakes).length;
   const anyLearned = UNITS.some((u) => s.learned[u.id]);
@@ -19,6 +19,16 @@ export default function Home({ s, onOpenUnit, onPractice, onMistakes, onGoal }) 
         <span className="pill">🔥 {s.streak}</span>
         <span className="pill">⭐ {s.xp}</span>
       </div>
+
+      {cloudOn && (
+        <button className="acct" onClick={onAccount}>
+          <span>👤</span>
+          <span className="nt">
+            <b>{profile ? profile.name : "Нэвтрэх / Бүртгүүлэх"}</b>
+            <span>{profile ? "Багшид явцаа харуулах" : "Багшдаа явцаа харуулахын тулд нэвтэр"}</span>
+          </span>
+        </button>
+      )}
 
       <div className="card">
         <b>Өнөөдрийн зорилго</b>

@@ -1,5 +1,4 @@
-// Progress is kept in this browser's localStorage for now.
-// Later (Phase 2) the same shape moves to Supabase so teachers can see it.
+// Progress is kept in this browser's localStorage, and backed up to Supabase when signed in.
 const KEY = "steppestep.v2";
 
 export const dstr = (offset = 0) => {
@@ -8,13 +7,15 @@ export const dstr = (offset = 0) => {
   return d.toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
 };
 
-const fresh = () => ({
+export const fresh = () => ({
   xp: 0,
   streak: 0,
   lastGoalDay: "",
   goal: 10, // questions per day
   day: dstr(),
   todayCount: 0,
+  history: {}, // date -> questions answered that day (last 30 days)
+  savedAt: 0, // used to decide which copy is newer (this device or the cloud)
   learned: {}, // unitId: true once the lesson cards were viewed
   passed: {}, // unitId: true once the unit practice was passed
   stats: {}, // per skill: { diff, recent[] }
@@ -49,6 +50,9 @@ const BOX_DAYS = [0, 1, 3, 7, 14, 30];
 export function record(s, item, ok) {
   const n = { ...s, stats: { ...s.stats }, mistakes: { ...s.mistakes } };
   n.todayCount += 1;
+  n.history = Object.fromEntries(
+    Object.entries({ ...s.history, [n.day]: ((s.history || {})[n.day] || 0) + 1 }).sort().slice(-30)
+  );
   if (ok) n.xp += 10;
 
   // Adaptive difficulty per skill: 85%+ goes up, 50% or less goes down.
