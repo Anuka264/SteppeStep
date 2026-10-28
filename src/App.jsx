@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fresh, load, save } from "./lib/store";
 import { UNITS } from "./lib/concepts";
-import { buildMixed, buildReview, buildUnitSession } from "./lib/session";
+import { buildFree, buildMixed, buildReview, buildRound, sessionLen } from "./lib/session";
 import { supabase } from "./lib/supabase";
 import * as cloud from "./lib/cloud";
 import Home from "./screens/Home";
@@ -16,7 +16,7 @@ export default function App() {
   const [s, setS] = useState(load);
   const [view, setView] = useState("home");
   const [ui, setUi] = useState(0); // selected unit index
-  const [run, setRun] = useState({ items: [], unitId: null });
+  const [run, setRun] = useState({ items: [], unitId: null, round: 0 });
   const [auth, setAuth] = useState({ ready: !supabase, session: null, profile: null });
   const [links, setLinks] = useState([]);
   const [synced, setSynced] = useState(false);
@@ -80,18 +80,25 @@ export default function App() {
   };
 
   const unit = UNITS[ui];
-  const go = (items, unitId = null) => {
-    setRun({ items, unitId });
+  const go = (items, unitId = null, round = 0) => {
+    setRun({ items, unitId, round });
     setView("session");
   };
   const finishLearn = () => {
     const s2 = { ...s, learned: { ...s.learned, [unit.id]: true } };
     update(s2);
-    go(buildUnitSession(s2, unit), unit.id);
+    go(buildRound(s2, unit, 1), unit.id, 1);
   };
   const done = (right, total) => {
-    if (run.unitId && right / total >= 0.7) update((p) => ({ ...p, passed: { ...p.passed, [run.unitId]: true } }));
-    setView("home");
+    if (run.unitId && run.round && right / total >= 0.7) {
+      const id = run.unitId;
+      update((p) => {
+        const mine = { ...(p.rounds?.[id] || {}), [run.round]: true };
+        const all = [1, 2, 3, 4].every((n) => mine[n]);
+        return { ...p, rounds: { ...(p.rounds || {}), [id]: mine }, passed: all ? { ...p.passed, [id]: true } : p.passed };
+      });
+    }
+    setView(run.unitId ? "unit" : "home");
   };
 
   if (supabase && !auth.ready) return <main className="app"><p className="muted">Түр хүлээнэ үү…</p></main>;
@@ -109,11 +116,12 @@ export default function App() {
       {view === "home" && (
         <Home
           s={s}
+          len={sessionLen(s)}
           cloudOn={!!supabase}
           profile={auth.profile}
           onAccount={() => setView("account")}
           onOpenUnit={(i) => { setUi(i); setView("unit"); }}
-          onPractice={() => go(buildMixed(s))}
+          onPractice={() => go(buildMixed(s, sessionLen(s)))}
           onMistakes={() => setView("mistakes")}
           onGoal={(g) => update({ ...s, goal: g })}
         />
@@ -122,11 +130,27 @@ export default function App() {
         <Account auth={auth} links={links} state={s} onBack={() => setView("home")} onRefresh={refresh} onChanged={refresh} onSignOut={signOut} />
       )}
       {view === "unit" && (
-        <Unit unit={unit} index={ui} s={s} onBack={() => setView("home")} onLearn={() => setView("learn")} onPractice={() => go(buildUnitSession(s, unit), unit.id)} />
+        <Unit
+          unit={unit}
+          index={ui}
+          s={s}
+          onBack={() => setView("home")}
+          onLearn={() => setView("learn")}
+          onRound={(n) => go(buildRound(s, unit, n), unit.id, n)}
+          onFree={(n) => go(buildFree(s, unit, n), unit.id, 0)}
+        />
       )}
       {view === "learn" && <Learn unit={unit} onBack={() => setView("unit")} onFinish={finishLearn} />}
       {view === "session" && (
-        <Session key={run.items.map((q) => q.key).join()} state={s} items={run.items} unitMode={!!run.unitId} onChange={update} onExit={() => setView("home")} onDone={done} />
+        <Session
+          key={run.items.map((q) => q.key).join()}
+          state={s}
+          items={run.items}
+          passMode={run.round > 0}
+          onChange={update}
+          onExit={() => setView(run.unitId ? "unit" : "home")}
+          onDone={done}
+        />
       )}
       {view === "mistakes" && <Mistakes s={s} onBack={() => setView("home")} onReview={() => go(buildReview(s))} />}
     </main>

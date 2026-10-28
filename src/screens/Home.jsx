@@ -7,7 +7,7 @@ const GOALS = [
   { q: 40, label: "≈ 20 мин" },
 ];
 
-export default function Home({ s, cloudOn, profile, onAccount, onOpenUnit, onPractice, onMistakes, onGoal }) {
+export default function Home({ s, len, cloudOn, profile, onAccount, onOpenUnit, onPractice, onMistakes, onGoal }) {
   const pct = Math.min(100, Math.round((s.todayCount / s.goal) * 100));
   const nMistakes = Object.keys(s.mistakes).length;
   const anyLearned = UNITS.some((u) => s.learned[u.id]);
@@ -34,7 +34,7 @@ export default function Home({ s, cloudOn, profile, onAccount, onOpenUnit, onPra
         <b>Өнөөдрийн зорилго</b>
         <div className="bar"><i style={{ width: pct + "%" }} /></div>
         <p className="muted">{s.todayCount} / {s.goal} асуулт {pct >= 100 && "✅"}</p>
-        <button className="btn" disabled={!anyLearned} onClick={onPractice}>Холимог дасгал</button>
+        <button className="btn" disabled={!anyLearned} onClick={onPractice}>Холимог дасгал · {len} асуулт</button>
         {!anyLearned && <p className="muted">Эхлээд доорх 1-р хичээлийг үзээрэй.</p>}
       </div>
 
@@ -42,12 +42,13 @@ export default function Home({ s, cloudOn, profile, onAccount, onOpenUnit, onPra
       {UNITS.map((u, i) => {
         const locked = i > 0 && !s.passed[UNITS[i - 1].id];
         const done = s.passed[u.id];
+        const steps = [1, 2, 3, 4].filter((n) => s.rounds?.[u.id]?.[n]).length;
         return (
           <button key={u.id} className={"node" + (done ? " done" : "") + (i === current ? " now" : "")} disabled={locked} onClick={() => onOpenUnit(i)}>
             <span className="ic">{locked ? "🔒" : u.emoji}</span>
             <span className="nt">
               <b>{i + 1}. {u.title}</b>
-              <span>{locked ? "Түгжээтэй" : done ? "Давсан ✅" : s.learned[u.id] ? "Дасгал хийх" : "Шинэ хичээл"}</span>
+              <span>{locked ? "Түгжээтэй" : done ? "Давсан ✅" : s.learned[u.id] ? `Дасгалын шат ${steps} / 4` : "Шинэ хичээл"}</span>
             </span>
           </button>
         );

@@ -82,3 +82,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--acc); outli
 .mb { width: 100%; flex: 1; background: var(--bg); border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
 .mb i { display: block; width: 100%; background: var(--acc); min-height: 2px; }
 .ul { margin: 3px 0; }
+
+/* ladder */
+.ladder .step { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+.step .no { width: 40px; height: 40px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: 20px; flex: none; }
+.step b { display: block; }
+.step .sub { color: var(--mut); font-size: 14px; font-weight: 700; }
+.step.ok { border-color: var(--ok); }
+.step:disabled { opacity: .5; cursor: not-allowed; }
+.hint { color: var(--mut); font-size: 18px; font-weight: 600; margin: 10px 0 0; }
+.exs { margin-top: 16px; padding-top: 12px; border-top: 2px dashed var(--line); font-size: 20px; }
+.exs small { display: block; color: var(--mut); font-size: 16px; font-weight: 600; margin-top: 4px; }

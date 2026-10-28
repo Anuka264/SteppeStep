@@ -1,0 +1,54 @@
+// npm run check  ->  verifies the "teach first" rule and prints how much content exists.
+import { LETTERS, UNITS, NAMES } from "../src/data/curriculum.js";
+
+const tokens = (t) => t.toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean);
+const taught = new Set(NAMES.map((n) => n.toLowerCase()));
+const seenWords = new Map();
+const seenSents = new Map();
+let problems = 0, words = 0, sents = 0;
+const bad = (msg) => { problems++; console.log("  ✗ " + msg); };
+
+for (const [i, u] of UNITS.entries()) {
+  let w = 0, s = 0;
+  const list = [];
+  if (u.kind === "letters") {
+    for (let k = u.from; k < u.to; k++) list.push({ en: LETTERS[k][3], mn: LETTERS[k][4] });
+  } else {
+    for (const [en, mn, emoji, exEn, exMn] of u.words || []) list.push({ en, mn, emoji, exEn, exMn });
+  }
+  // everything introduced in this lesson may be used in this lesson's sentences
+  (u.known || []).forEach((k) => taught.add(k.toLowerCase()));
+  list.forEach((x) => tokens(x.en).forEach((t) => taught.add(t)));
+
+  console.log(`${i + 1}. ${u.title}`);
+  for (const x of list) {
+    w++;
+    if (!x.mn) bad(`"${x.en}" has no Mongolian`);
+    if (seenWords.has(x.en.toLowerCase())) bad(`word "${x.en}" is also in lesson ${seenWords.get(x.en.toLowerCase())}`);
+    seenWords.set(x.en.toLowerCase(), i + 1);
+    if (x.exEn) {
+      s++;
+      if (!x.exMn) bad(`example "${x.exEn}" has no Mongolian`);
+      if (u.kind === "letters") bad(`letters lesson has an example sentence: "${x.exEn}"`);
+      if (!tokens(x.exEn).includes(x.en.toLowerCase().split(" ")[0])) bad(`example "${x.exEn}" does not contain "${x.en}"`);
+    }
+  }
+  const sentences = [...list.filter((x) => x.exEn).map((x) => ({ en: x.exEn, target: x.en })), ...(u.sents || []).map(([en, mn, target]) => ({ en, target, mn }))];
+  (u.sents || []).forEach(([en, mn]) => { s++; if (!mn) bad(`sentence "${en}" has no Mongolian`); });
+  for (const sx of sentences) {
+    if (seenSents.has(sx.en)) bad(`sentence "${sx.en}" is also in lesson ${seenSents.get(sx.en)}`);
+    seenSents.set(sx.en, i + 1);
+    const unknown = tokens(sx.en).filter((t) => !taught.has(t));
+    if (unknown.length) bad(`"${sx.en}" uses words not taught yet: ${unknown.join(", ")}`);
+    if (sx.target && !tokens(sx.en).includes(sx.target.toLowerCase().split(" ")[0])) bad(`"${sx.en}" does not contain its blank word "${sx.target}"`);
+  }
+  for (const g of u.gaps || []) {
+    const unknown = tokens(g[0]).filter((t) => !taught.has(t));
+    if (unknown.length) bad(`gap "${g[0]}" uses words not taught yet: ${unknown.join(", ")}`);
+  }
+  console.log(`   ${w} words, ${s} sentences, ${(u.gaps || []).length} grammar gaps`);
+  words += w; sents += s;
+}
+console.log(`\nTotal: ${UNITS.length} lessons, ${words} words, ${sents} sentences.`);
+console.log(problems ? `\n${problems} problem(s) found - fix them above.` : "\n✓ Teach-first rule holds: no sentence uses a word that was not taught.");
+process.exit(problems ? 1 : 0);

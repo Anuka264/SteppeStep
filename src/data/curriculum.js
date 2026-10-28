@@ -1,8 +1,13 @@
-// THE COURSE. To add content, add words here: questions are generated automatically,
-// and a question can only use things the student has already been taught.
+// THE COURSE. Add content here and the app builds the questions by itself.
+// Run `npm run check` after editing: it warns if a sentence uses a word that
+// has not been taught yet (the "teach first" rule).
+//
+// NOTE: Mongolian text should be reviewed by a Mongolian speaker.
+
+// Names are allowed in any sentence.
+export const NAMES = ["Bat", "Sarnai", "Tuya", "Temuulen"];
 
 // [Letter, name (mn), starting sound (mn), example word, word (mn), emoji, speech text]
-// NOTE: Mongolian spellings of sounds and words should be checked by a Mongolian speaker.
 export const LETTERS = [
   ["A", "эй", "э", "apple", "Алим", "🍎", "ay"],
   ["B", "би", "б", "ball", "Бөмбөг", "⚽", "bee"],
@@ -32,6 +37,9 @@ export const LETTERS = [
   ["Z", "зи", "з", "zebra", "Зебра", "🦓", "zee"],
 ];
 
+// A word is [English, Mongolian, emoji, example sentence (English), example sentence (Mongolian)].
+// The example is optional. A sentence is [English, Mongolian, word to blank out].
+// `known` = small function words explained in the rule card (usable in later sentences).
 export const UNITS = [
   { id: "abc1", title: "Цагаан толгой: A – E", emoji: "🔤", kind: "letters", from: 0, to: 5 },
   { id: "abc2", title: "Цагаан толгой: F – J", emoji: "🔤", kind: "letters", from: 5, to: 10 },
@@ -40,11 +48,15 @@ export const UNITS = [
   { id: "abc5", title: "Цагаан толгой: U – Z", emoji: "🔤", kind: "letters", from: 20, to: 26 },
   {
     id: "hello", title: "Мэндчилгээ", emoji: "👋", kind: "words",
-    words: [["Hello", "Сайн уу", "👋"], ["Goodbye", "Баяртай", "🙋"], ["Thank you", "Баярлалаа", "🙏"], ["Please", "Гуйя", "🥺"], ["Sorry", "Уучлаарай", "😔"], ["Yes", "Тийм", "✅"], ["No", "Үгүй", "❌"]],
-  },
-  {
-    id: "num", title: "Тоо 1 – 10", emoji: "🔢", kind: "words",
-    words: [["One", "Нэг", "1️⃣"], ["Two", "Хоёр", "2️⃣"], ["Three", "Гурав", "3️⃣"], ["Four", "Дөрөв", "4️⃣"], ["Five", "Тав", "5️⃣"], ["Six", "Зургаа", "6️⃣"], ["Seven", "Долоо", "7️⃣"], ["Eight", "Найм", "8️⃣"], ["Nine", "Ес", "9️⃣"], ["Ten", "Арав", "🔟"]],
+    words: [
+      ["Hello", "Сайн уу", "👋", "Hello, Bat!", "Сайн уу, Бат!"],
+      ["Goodbye", "Баяртай", "🙋", "Goodbye, Sarnai.", "Баяртай, Сарнай."],
+      ["Thank you", "Баярлалаа", "🙏", "Thank you, Bat.", "Баярлалаа, Бат."],
+      ["Please", "Гуйя", "🥺", "Yes, please.", "Тийм ээ, гуйя."],
+      ["Sorry", "Уучлаарай", "😔", "Sorry, Sarnai.", "Уучлаарай, Сарнай."],
+      ["Yes", "Тийм", "✅", "Yes, thank you.", "Тийм ээ, баярлалаа."],
+      ["No", "Үгүй", "❌", "No, thank you.", "Үгүй, баярлалаа."],
+    ],
   },
   {
     id: "pron", title: "Би, чи, тэр…", emoji: "🧍", kind: "words",
@@ -52,6 +64,7 @@ export const UNITS = [
   },
   {
     id: "tobe", title: "I am · You are · He is", emoji: "🧩", kind: "grammar",
+    known: ["am", "is", "are", "a"],
     rule: {
       title: "am, is, are гэж юу вэ?",
       body: [
@@ -64,13 +77,35 @@ export const UNITS = [
       ],
     },
     words: [["fine", "Сайн", "😊"], ["tired", "Ядарсан", "😴"], ["student", "Сурагч", "🧑‍🎓"], ["teacher", "Багш", "🧑‍🏫"]],
-    sents: [["I am fine", "Би сайн байна"], ["I am tired", "Би ядарсан байна"], ["I am a student", "Би сурагч"], ["You are a teacher", "Чи багш"], ["He is a student", "Тэр сурагч"], ["She is fine", "Тэр сайн байна"]],
+    sents: [
+      ["I am fine", "Би сайн байна", "fine"],
+      ["I am tired", "Би ядарсан байна", "tired"],
+      ["I am a student", "Би сурагч", "student"],
+      ["You are a teacher", "Чи багш", "teacher"],
+      ["He is a student", "Тэр сурагч", "student"],
+      ["She is fine", "Тэр сайн байна", "fine"],
+    ],
     gaps: [
       ["I ___ a student.", "am", ["am", "is", "are"], "I үгтэй хамт am: I am."],
       ["You ___ a teacher.", "are", ["am", "is", "are"], "You үгтэй хамт are: You are."],
       ["He ___ tired.", "is", ["am", "is", "are"], "He / She-тэй хамт is: He is."],
       ["She ___ fine.", "is", ["am", "is", "are"], "He / She-тэй хамт is: She is."],
       ["They ___ tired.", "are", ["am", "is", "are"], "They-тэй хамт are: They are."],
+    ],
+  },
+  {
+    id: "num", title: "Тоо 1 – 10 ба нас", emoji: "🔢", kind: "words",
+    words: [
+      ["One", "Нэг", "1️⃣", "He is one.", "Тэр нэг настай."],
+      ["Two", "Хоёр", "2️⃣", "She is two.", "Тэр хоёр настай."],
+      ["Three", "Гурав", "3️⃣", "I am three.", "Би гурван настай."],
+      ["Four", "Дөрөв", "4️⃣", "He is four.", "Тэр дөрвөн настай."],
+      ["Five", "Тав", "5️⃣", "I am five.", "Би таван настай."],
+      ["Six", "Зургаа", "6️⃣", "She is six.", "Тэр зургаан настай."],
+      ["Seven", "Долоо", "7️⃣", "He is seven.", "Тэр долоон настай."],
+      ["Eight", "Найм", "8️⃣", "You are eight.", "Чи найман настай."],
+      ["Nine", "Ес", "9️⃣", "We are nine.", "Бид есөн настай."],
+      ["Ten", "Арав", "🔟", "They are ten.", "Тэд арван настай."],
     ],
   },
 ];

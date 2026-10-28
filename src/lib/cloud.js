@@ -16,6 +16,7 @@ export function buildSummary(s, scopes) {
     out.scores = {
       passed: Object.keys(s.passed),
       learned: Object.keys(s.learned),
+      rounds: s.rounds || {},
       skills: Object.fromEntries(Object.entries(s.stats).map(([k, v]) => [k, v.diff])),
     };
   }

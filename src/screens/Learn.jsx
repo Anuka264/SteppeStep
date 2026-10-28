@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { say } from "../lib/speech";
-import { C } from "../lib/concepts";
+import { C, EX } from "../lib/concepts";
 
 function Card({ c }) {
   if (c.rule) {
@@ -25,12 +25,20 @@ function Card({ c }) {
     );
   }
   if (c.type === "word") {
+    const e = EX[c.id];
     return (
       <div className="card q">
         <div className="em">{c.emoji}</div>
         <h2>{c.en}</h2>
         <p className="muted">{c.mn}</p>
         <button className="spk" onClick={() => say(c.en)} aria-label="Сонсох">🔊</button>
+        {e && (
+          <div className="exs">
+            <b>{e.en}</b>
+            <button className="spk sm" onClick={() => say(e.en)} aria-label="Өгүүлбэрийг сонсох">🔊</button>
+            <small>{e.mn}</small>
+          </div>
+        )}
       </div>
     );
   }
@@ -44,7 +52,11 @@ function Card({ c }) {
 }
 
 export default function Learn({ unit, onBack, onFinish }) {
-  const cards = [...(unit.rule ? [{ rule: unit.rule }] : []), ...unit.ids.map((id) => C[id]).filter((c) => c.type !== "gap")];
+  // example sentences are shown inside their word's card, gap exercises are not cards
+  const cards = [
+    ...(unit.rule ? [{ rule: unit.rule }] : []),
+    ...unit.ids.map((id) => C[id]).filter((c) => c.type !== "gap" && !c.ofWord),
+  ];
   const [i, setI] = useState(0);
   const last = i === cards.length - 1;
   return (

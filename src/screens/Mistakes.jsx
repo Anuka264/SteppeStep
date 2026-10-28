@@ -16,7 +16,8 @@ export default function Mistakes({ s, onBack, onReview }) {
       {!rows.length && <div className="card">Алдаа алга. Сайн байна! 🎉</div>}
       {rows.map(({ item, m, key }) => (
         <div className="card" key={key}>
-          <b>{item.type === "listen" ? "🔊 " + item.say : item.q}</b>
+          <b>{item.type === "listen" || item.type === "dictate" ? "🔊 " + item.say : item.q}</b>
+          {item.hint && <p className="muted">{item.hint}</p>}
           <p>Зөв хариулт: <b>{item.a}</b></p>
           {item.tip && <p className="muted">💡 {item.tip}</p>}
           <p className="muted">{m.due <= dstr() ? "Давтах цаг боллоо" : "Дараагийн давтлага: " + m.due}</p>

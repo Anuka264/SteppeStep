@@ -51,7 +51,7 @@ function Student({ l, onRemove }) {
             <>
               <p className="muted">{sc.passed.length} / {UNITS.length} хичээл давсан</p>
               {UNITS.map((u) => (
-                <p key={u.id} className="ul">{sc.passed.includes(u.id) ? "✅" : sc.learned.includes(u.id) ? "📖" : "▫️"} {u.title}</p>
+                <p key={u.id} className="ul">{sc.passed.includes(u.id) ? "✅" : sc.rounds?.[u.id] ? "🔄 " + Object.keys(sc.rounds[u.id]).length + "/4" : sc.learned.includes(u.id) ? "📖" : "▫️"} {u.title}</p>
               ))}
               {Object.keys(SKILL_MN).filter((k) => sc.skills[k]).map((k) => (
                 <p key={k} className="muted">{SKILL_MN[k]}: {"★".repeat(sc.skills[k])}{"☆".repeat(3 - sc.skills[k])}</p>

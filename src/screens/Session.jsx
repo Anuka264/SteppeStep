@@ -8,12 +8,14 @@ function Exercise({ item, locked, onSubmit }) {
   const [picked, setPicked] = useState([]);
   const [sel, setSel] = useState(null);
   const [words] = useState(() => (item.words ? shuffle(item.words) : []));
+  const speakOnly = item.type === "listen" || item.type === "dictate";
 
   useEffect(() => {
-    if (item.type === "listen") say(item.say);
-  }, [item]);
+    if (speakOnly) say(item.say);
+  }, [item, speakOnly]);
 
   const isMc = item.type === "mc" || item.type === "listen";
+  const isText = item.type === "type" || item.type === "dictate";
   const choose = (o) => {
     if (locked) return;
     setSel(o);
@@ -26,11 +28,12 @@ function Exercise({ item, locked, onSubmit }) {
     <div>
       <p className="muted">{item.ask}</p>
       <div className="card q">
-        {item.type === "listen" ? (
+        {speakOnly ? (
           <button className="spk" onClick={() => say(item.say)} aria-label="Сонсох">🔊</button>
         ) : (
           <h2>{item.q}</h2>
         )}
+        {item.hint && <p className="hint">{item.hint}</p>}
       </div>
 
       {isMc && (
@@ -48,7 +51,7 @@ function Exercise({ item, locked, onSubmit }) {
         </div>
       )}
 
-      {item.type === "type" && (
+      {isText && (
         <>
           <input
             className="input"
@@ -84,7 +87,7 @@ function Exercise({ item, locked, onSubmit }) {
   );
 }
 
-export default function Session({ state, items, unitMode, onChange, onExit, onDone }) {
+export default function Session({ state, items, passMode, onChange, onExit, onDone }) {
   const [i, setI] = useState(0);
   const [res, setRes] = useState(null);
   const [right, setRight] = useState(0);
@@ -104,7 +107,7 @@ export default function Session({ state, items, unitMode, onChange, onExit, onDo
         <div className="big">{right === items.length ? "🏆" : pass ? "⭐" : "💪"}</div>
         <h2>{right} / {items.length} зөв</h2>
         <p className="muted">+{right * 10} XP</p>
-        {unitMode && <p><b>{pass ? "Хичээл давлаа! Дараагийнх нээгдлээ 🎉" : "70% хэрэгтэй. Дахин оролдоод үзээрэй!"}</b></p>}
+        {passMode && <p><b>{pass ? "Шат давлаа ✅" : "70% хэрэгтэй. Дахин оролдоод үзээрэй!"}</b></p>}
         <button className="btn" onClick={() => onDone(right, items.length)}>Дуусгах</button>
       </div>
     );
@@ -126,6 +129,7 @@ export default function Session({ state, items, unitMode, onChange, onExit, onDo
       <div className="top">
         <button className="back" onClick={onExit} aria-label="Гарах">✕</button>
         <div className="bar grow"><i style={{ width: (i / items.length) * 100 + "%" }} /></div>
+        <span className="pill">{i + 1} / {items.length}</span>
       </div>
       <Exercise key={item.id + i} item={item} locked={!!res} onSubmit={submit} />
       {res && (

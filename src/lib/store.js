@@ -14,7 +14,8 @@ export const fresh = () => ({
   goal: 10, // questions per day
   day: dstr(),
   todayCount: 0,
-  history: {}, // date -> questions answered that day (last 30 days)
+  history: {},
+  rounds: {}, // unitId -> { 1..4: true } = practice rounds passed, // date -> questions answered that day (last 30 days)
   savedAt: 0, // used to decide which copy is newer (this device or the cloud)
   learned: {}, // unitId: true once the lesson cards were viewed
   passed: {}, // unitId: true once the unit practice was passed
