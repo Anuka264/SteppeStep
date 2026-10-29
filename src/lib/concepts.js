@@ -13,7 +13,16 @@ const sent = (en, mn, target, ofWord) => ({
 
 export const UNITS = RAW.map((u) => {
   const ids = [];
-  const add = (c) => { C[c.id] = c; ids.push(c.id); };
+  const tags = {
+    level: u.level || "A1",
+    topic: u.topic || u.id,
+    grammarPoints: u.grammarPoints || [],
+  };
+  const add = (c) => {
+    const tagged = { ...tags, ...c };
+    C[tagged.id] = tagged;
+    ids.push(tagged.id);
+  };
   if (u.kind === "letters") {
     for (let i = u.from; i < u.to; i++) {
       const [up, name, sound, w, wmn, emoji, tts] = LETTERS[i];
@@ -33,5 +42,5 @@ export const UNITS = RAW.map((u) => {
     (u.sents || []).forEach(([en, mn, target]) => add(sent(en, mn, target)));
     (u.gaps || []).forEach(([q, a, opts, tip], n) => add({ id: "G:" + u.id + n, type: "gap", q, a, opts, tip }));
   }
-  return { ...u, ids };
+  return { ...u, ...tags, ids };
 });

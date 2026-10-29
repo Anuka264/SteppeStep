@@ -5,12 +5,17 @@ const tokens = (t) => t.toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).fil
 const taught = new Set(NAMES.map((n) => n.toLowerCase()));
 const seenWords = new Map();
 const seenSents = new Map();
+const seenMn = new Map();
 let problems = 0, words = 0, sents = 0;
 const bad = (msg) => { problems++; console.log("  ✗ " + msg); };
 
 for (const [i, u] of UNITS.entries()) {
   let w = 0, s = 0;
   const list = [];
+  if (!/^A[12]$|^B[12]$|^C1$/.test(u.level || "")) bad(`lesson "${u.title}" has no valid CEFR level`);
+  if (!u.topic) bad(`lesson "${u.title}" has no topic tag`);
+  if (!Array.isArray(u.grammarPoints)) bad(`lesson "${u.title}" must define grammarPoints as an array`);
+  else if (u.grammarPoints.some((tag) => typeof tag !== "string" || !tag.trim())) bad(`lesson "${u.title}" has an empty grammar point tag`);
   if (u.kind === "letters") {
     for (let k = u.from; k < u.to; k++) list.push({ en: LETTERS[k][3], mn: LETTERS[k][4] });
   } else {
@@ -22,6 +27,11 @@ for (const [i, u] of UNITS.entries()) {
 
   console.log(`${i + 1}. ${u.title}`);
   for (const x of list) {
+    if (x.mn) {
+      const key = x.mn.toLowerCase();
+      if (seenMn.has(key)) bad(`"${x.mn}" is the Mongolian for both "${seenMn.get(key)}" and "${x.en}" (questions would have two correct answers)`);
+      else seenMn.set(key, x.en);
+    }
     w++;
     if (!x.mn) bad(`"${x.en}" has no Mongolian`);
     if (seenWords.has(x.en.toLowerCase())) bad(`word "${x.en}" is also in lesson ${seenWords.get(x.en.toLowerCase())}`);

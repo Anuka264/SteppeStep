@@ -108,7 +108,17 @@ export function makeQ(kind, c, pool) {
   }
   if (!q) return null;
   const key = kind + "|" + c.id;
-  return { ...q, id: key, key, kind, cid: c.id, skill: SKILL[kind] };
+  return {
+    ...q,
+    id: key,
+    key,
+    kind,
+    cid: c.id,
+    skill: SKILL[kind],
+    level: c.level || "A1",
+    topic: c.topic || "general",
+    grammarPoints: c.grammarPoints || [],
+  };
 }
 
 export const fromKey = (key, pool) => {

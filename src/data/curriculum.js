@@ -41,13 +41,14 @@ export const LETTERS = [
 // The example is optional. A sentence is [English, Mongolian, word to blank out].
 // `known` = small function words explained in the rule card (usable in later sentences).
 export const UNITS = [
-  { id: "abc1", title: "Цагаан толгой: A – E", emoji: "🔤", kind: "letters", from: 0, to: 5 },
-  { id: "abc2", title: "Цагаан толгой: F – J", emoji: "🔤", kind: "letters", from: 5, to: 10 },
-  { id: "abc3", title: "Цагаан толгой: K – O", emoji: "🔤", kind: "letters", from: 10, to: 15 },
-  { id: "abc4", title: "Цагаан толгой: P – T", emoji: "🔤", kind: "letters", from: 15, to: 20 },
-  { id: "abc5", title: "Цагаан толгой: U – Z", emoji: "🔤", kind: "letters", from: 20, to: 26 },
+  { id: "abc1", title: "Цагаан толгой: A – E", emoji: "🔤", kind: "letters", from: 0, to: 5, level: "A1", topic: "alphabet", grammarPoints: [] },
+  { id: "abc2", title: "Цагаан толгой: F – J", emoji: "🔤", kind: "letters", from: 5, to: 10, level: "A1", topic: "alphabet", grammarPoints: [] },
+  { id: "abc3", title: "Цагаан толгой: K – O", emoji: "🔤", kind: "letters", from: 10, to: 15, level: "A1", topic: "alphabet", grammarPoints: [] },
+  { id: "abc4", title: "Цагаан толгой: P – T", emoji: "🔤", kind: "letters", from: 15, to: 20, level: "A1", topic: "alphabet", grammarPoints: [] },
+  { id: "abc5", title: "Цагаан толгой: U – Z", emoji: "🔤", kind: "letters", from: 20, to: 26, level: "A1", topic: "alphabet", grammarPoints: [] },
   {
     id: "hello", title: "Мэндчилгээ", emoji: "👋", kind: "words",
+    level: "A1", topic: "greetings", grammarPoints: [],
     words: [
       ["Hello", "Сайн уу", "👋", "Hello, Bat!", "Сайн уу, Бат!"],
       ["Goodbye", "Баяртай", "🙋", "Goodbye, Sarnai.", "Баяртай, Сарнай."],
@@ -60,15 +61,17 @@ export const UNITS = [
   },
   {
     id: "pron", title: "Би, чи, тэр…", emoji: "🧍", kind: "words",
+    level: "A1", topic: "pronouns", grammarPoints: [],
     words: [["I", "Би", "🙋"], ["you", "Чи", "👉"], ["he", "Тэр (эр)", "👨"], ["she", "Тэр (эм)", "👩"], ["we", "Бид", "👫"], ["they", "Тэд", "👥"]],
   },
   {
     id: "tobe", title: "I am · You are · He is", emoji: "🧩", kind: "grammar",
+    level: "A1", topic: "introductions", grammarPoints: ["be-positive"],
     known: ["am", "is", "are", "a"],
     rule: {
       title: "am, is, are гэж юу вэ?",
       body: [
-        "Англи хэлэнд өгүүлбэр бүрт «байна / бол» гэсэн утгатай үг заавал орно.",
+        "Хүн эсвэл зүйлийг хэн, ямар болохыг хэлэхдээ англиар am / is / are хэрэглэнэ.",
         "I → am:  I am fine.",
         "You, We, They → are:  You are a teacher.",
         "He, She → is:  He is a student.",
@@ -95,6 +98,7 @@ export const UNITS = [
   },
   {
     id: "num", title: "Тоо 1 – 10 ба нас", emoji: "🔢", kind: "words",
+    level: "A1", topic: "numbers-and-age", grammarPoints: ["be-positive"],
     words: [
       ["One", "Нэг", "1️⃣", "He is one.", "Тэр нэг настай."],
       ["Two", "Хоёр", "2️⃣", "She is two.", "Тэр хоёр настай."],
@@ -106,6 +110,110 @@ export const UNITS = [
       ["Eight", "Найм", "8️⃣", "You are eight.", "Чи найман настай."],
       ["Nine", "Ес", "9️⃣", "We are nine.", "Бид есөн настай."],
       ["Ten", "Арав", "🔟", "They are ten.", "Тэд арван настай."],
+    ],
+  },
+  {
+    id: "colors", title: "Өнгө ба тэмдэг нэр", emoji: "🎨", kind: "grammar",
+    level: "A1", topic: "colors-and-adjectives", grammarPoints: ["adjective-before-noun", "be-adjective"],
+    known: ["the", "is", "a"],
+    rule: {
+      title: "Тэмдэг нэрийн байрлал",
+      body: [
+        "Англи хэлэнд тэмдэг нэр ихэвчлэн нэр үгийн өмнө орно: a red ball — улаан бөмбөг.",
+        "It is red гэвэл «Энэ улаан байна» гэсэн утгатай. Өнгө болон big / small зэрэг үг нь юмыг тодорхойлно.",
+      ],
+    },
+    words: [
+      ["red", "Улаан", "🔴", "The apple is red.", "Алим улаан байна."],
+      ["blue", "Цэнхэр", "🔵", "The hat is blue.", "Малгай цэнхэр байна."],
+      ["green", "Ногоон", "🟢", "The tree is green.", "Мод ногоон байна."],
+      ["yellow", "Шар", "🟡", "The sun is yellow.", "Нар шар байна."],
+      ["black", "Хар", "⚫", "The cat is black.", "Муур хар байна."],
+      ["white", "Цагаан", "⚪", "The egg is white.", "Өндөг цагаан байна."],
+      ["big", "Том", "🐘", "The dog is big.", "Нохой том байна."],
+      ["small", "Жижиг", "🐭", "The ball is small.", "Бөмбөг жижиг байна."],
+    ],
+  },
+  {
+    id: "family", title: "Гэр бүл", emoji: "👨‍👩‍👧‍👦", kind: "words",
+    level: "A1", topic: "family", grammarPoints: ["be-positive"],
+    known: ["the", "is"],
+    words: [
+      ["mother", "Ээж", "👩", "The mother is kind.", "Ээж сайхан сэтгэлтэй."],
+      ["father", "Аав", "👨", "The father is happy.", "Аав баяртай байна."],
+      ["sister", "Эгч / дүү", "👧", "The sister is kind.", "Эгч / дүү сайхан сэтгэлтэй."],
+      ["brother", "Ах / дүү", "👦", "The brother is happy.", "Ах / дүү баяртай байна."],
+      ["grandmother", "Эмээ", "👵", "The grandmother is kind.", "Эмээ сайхан сэтгэлтэй."],
+      ["grandfather", "Өвөө", "👴", "The grandfather is happy.", "Өвөө баяртай байна."],
+      ["baby", "Нялх хүүхэд", "👶", "The baby is small.", "Нялх хүүхэд жижиг."],
+      ["family", "Гэр бүл", "🏠", "The family is big.", "Гэр бүл өнөр."],
+      ["kind", "Сайхан сэтгэлтэй", "💛", "The teacher is kind.", "Багш сайхан сэтгэлтэй."],
+      ["happy", "Баяртай", "😊", "The student is happy.", "Сурагч баяртай байна."],
+    ],
+  },
+  {
+    id: "possessives", title: "Миний, чиний, түүний", emoji: "🧳", kind: "grammar",
+    level: "A1", topic: "possessives", grammarPoints: ["possessive-adjectives"],
+    known: ["is", "a"],
+    rule: {
+      title: "Хэнийх вэ?",
+      body: [
+        "my = миний, your = чиний / таны, his = түүний (эрэгтэй хүний), her = түүний (эмэгтэй хүний).",
+        "Эдгээр үг нэр үгийн өмнө орно: my book, her bag. Англи хэлэнд his / her нь эзэмшигчийг заана.",
+      ],
+    },
+    words: [
+      ["my", "Миний", "🙋", "My book is big.", "Миний ном том."],
+      ["your", "Чиний / таны", "👉", "Your bag is small.", "Чиний цүнх жижиг."],
+      ["his", "Түүний (эрэгтэй)", "👦", "His bike is big.", "Түүний дугуй том."],
+      ["her", "Түүний (эмэгтэй)", "👧", "Her name is Sarnai.", "Түүний нэр Сарнай."],
+      ["book", "Ном", "📘"],
+      ["bag", "Цүнх", "🎒"],
+      ["bike", "Дугуй", "🚲"],
+      ["name", "Нэр", "🏷️"],
+    ],
+  },
+  {
+    id: "demonstratives", title: "Энэ, тэр ба олон тоо", emoji: "👆", kind: "grammar",
+    level: "A1", topic: "demonstratives-and-plurals", grammarPoints: ["this-that", "regular-plurals"],
+    known: ["is", "are", "a"],
+    rule: {
+      title: "Ойр, хол зүйлсийг заах",
+      body: [
+        "this = энэ (ойр, ганц зүйл), that = тэр (хол, ганц зүйл).",
+        "these = эдгээр (ойр, олон зүйл), those = тэдгээр (хол, олон зүйл).",
+        "Ихэнх нэр үгийн олон тоог -s залгаж үүсгэнэ: book → books. Ганц зүйлтэй is, олон зүйлтэй are хэрэглэнэ.",
+      ],
+    },
+    words: [
+      ["this", "Энэ", "👇", "This is a book.", "Энэ бол ном."],
+      ["that", "Тэр", "👉", "That is a bag.", "Тэр бол цүнх."],
+      ["these", "Эдгээр", "👇👇", "These are hats.", "Эдгээр бол малгайнууд."],
+      ["those", "Тэдгээр", "👉👉", "Those are cats.", "Тэдгээр бол муурнууд."],
+      ["books", "Номууд", "📚", "My books are big.", "Миний номууд том."],
+      ["bags", "Цүнхнүүд", "👜", "Her bags are small.", "Түүний цүнхнүүд жижиг."],
+      ["hats", "Малгайнууд", "🎩", "The hats are big.", "Малгайнууд том."],
+      ["cats", "Муурнууд", "🐈", "The cats are small.", "Муурнууд жижиг."],
+    ],
+  },
+  {
+    id: "animals", title: "Амьтад", emoji: "🐎", kind: "words",
+    level: "A1", topic: "animals", grammarPoints: ["be-positive", "adjective-before-noun"],
+    known: ["a", "the", "is"],
+    words: [
+      ["horse", "Морь", "🐎", "A horse is big.", "Морь том."],
+      ["sheep", "Хонь", "🐑", "A sheep is white.", "Хонь цагаан."],
+      ["cow", "Үхэр", "🐄", "A cow is big.", "Үхэр том."],
+      ["camel", "Тэмээ", "🐫", "A camel is tall.", "Тэмээ өндөр."],
+      ["bear", "Баавгай", "🐻", "A bear is big.", "Баавгай том."],
+      ["wolf", "Чоно", "🐺", "A wolf is black.", "Чоно хар."],
+      ["eagle", "Бүргэд", "🦅", "The eagle is big.", "Бүргэд том."],
+      ["mouse", "Хулгана", "🐭", "The mouse is small.", "Хулгана жижиг."],
+      ["tall", "Өндөр", "📏", "The teacher is tall.", "Багш өндөр."],
+    ],
+    sents: [
+      ["A yak is big", "Сарлаг том", "yak"],
+      ["A goat is small", "Ямаа жижиг", "goat"],
     ],
   },
 ];
