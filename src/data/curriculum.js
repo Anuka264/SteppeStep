@@ -4,6 +4,15 @@
 //
 // NOTE: Mongolian text should be reviewed by a Mongolian speaker.
 
+// MONGOLIAN STYLE RULES (decided with the native speaker - follow these in every lesson)
+// 1. Colours: "X өнгөтэй байна"  (Алим улаан өнгөтэй байна)
+// 2. Size words (том, жижиг, өндөр), no possessive: adjective first  (Том нохой байна)
+// 3. Size words with a possessive: noun first, adjective last  (Миний ном том)
+// 4. English "a" in short phrases = "нэг"  (A red ball = Нэг улаан бөмбөг)
+// 5. Family: sister = Эгч, brother = Ах, child = Хүүхэд, baby = Нялх хүүхэд
+// 6. happy = Аз жаргалтай.  "Баяртай" is only for goodbye.
+// 7. blue = Хөх  (Цэнхэр = light blue, for a later shades lesson)
+
 // Names are allowed in any sentence.
 export const NAMES = ["Bat", "Sarnai", "Tuya", "Temuulen"];
 
@@ -135,24 +144,6 @@ export const UNITS = [
     ],
   },
   {
-    id: "family", title: "Гэр бүл", emoji: "👨‍👩‍👧‍👦", kind: "words",
-    level: "A1", topic: "family", grammarPoints: ["be-positive"],
-    known: ["the", "is"],
-    words: [
-      ["mother", "Ээж", "👩", "The mother is kind.", "Ээж сайхан сэтгэлтэй."],
-      ["father", "Аав", "👨", "The father is happy.", "Аав аз жаргалтай байна."],
-      ["sister", "Эгч", "👧", "The sister is kind.", "Эгч сайхан сэтгэлтэй."],
-      ["brother", "Ах", "👦", "The brother is happy.", "Ах аз жаргалтай байна."],
-      ["grandmother", "Эмээ", "👵", "The grandmother is kind.", "Эмээ сайхан сэтгэлтэй."],
-      ["grandfather", "Өвөө", "👴", "The grandfather is happy.", "Өвөө аз жаргалтай байна."],
-      ["baby", "Нялх хүүхэд", "👶", "The baby is small.", "Нялх хүүхэд жижиг."],
-      ["child", "Хүүхэд", "🧒", "The child is happy.", "Хүүхэд аз жаргалтай байна."],
-      ["family", "Гэр бүл", "🏠", "A big family.", "Өнөр өтгөн гэр бүл."],
-      ["kind", "Сайхан сэтгэлтэй", "💛", "The teacher is kind.", "Багш сайхан сэтгэлтэй."],
-      ["happy", "Аз жаргалтай", "😊", "The student is happy.", "Сурагч аз жаргалтай байна."],
-    ],
-  },
-  {
     id: "possessives", title: "Миний, чиний, түүний", emoji: "🧳", kind: "grammar",
     level: "A1", topic: "possessives", grammarPoints: ["possessive-adjectives"],
     known: ["is", "a"],
@@ -175,6 +166,24 @@ export const UNITS = [
     ],
   },
   {
+    id: "family", title: "Гэр бүл", emoji: "👨‍👩‍👧‍👦", kind: "words",
+    level: "A1", topic: "family", grammarPoints: ["be-positive", "possessive-adjectives"],
+    known: ["is"],
+    words: [
+      ["mother", "Ээж", "👩", "My mother is kind.", "Миний ээж сайхан сэтгэлтэй."],
+      ["father", "Аав", "👨", "My father is happy.", "Миний аав аз жаргалтай байна."],
+      ["sister", "Эгч", "👧", "My sister is kind.", "Миний эгч сайхан сэтгэлтэй."],
+      ["brother", "Ах", "👦", "My brother is happy.", "Миний ах аз жаргалтай байна."],
+      ["grandmother", "Эмээ", "👵", "My grandmother is kind.", "Миний эмээ сайхан сэтгэлтэй."],
+      ["grandfather", "Өвөө", "👴", "My grandfather is happy.", "Миний өвөө аз жаргалтай байна."],
+      ["baby", "Нялх хүүхэд", "👶", "Her baby is small.", "Түүний нялх хүүхэд жижиг."],
+      ["child", "Хүүхэд", "🧒", "His child is happy.", "Түүний хүүхэд аз жаргалтай байна."],
+      ["family", "Гэр бүл", "🏠", "My family is big.", "Миний гэр бүл өнөр өтгөн."],
+      ["kind", "Сайхан сэтгэлтэй", "💛", "My teacher is kind.", "Миний багш сайхан сэтгэлтэй."],
+      ["happy", "Аз жаргалтай", "😊", "Her student is happy.", "Түүний сурагч аз жаргалтай байна."],
+    ],
+  },
+  {
     id: "demonstratives", title: "Энэ, тэр ба олон тоо", emoji: "👆", kind: "grammar",
     level: "A1", topic: "demonstratives-and-plurals", grammarPoints: ["this-that", "regular-plurals"],
     known: ["is", "are", "a"],
@@ -193,8 +202,8 @@ export const UNITS = [
       ["those", "Тэдгээр", "👉👉", "Those are cats.", "Тэдгээр бол муурнууд."],
       ["books", "Номууд", "📚", "My books are big.", "Миний номууд том."],
       ["bags", "Цүнхнүүд", "👜", "Her bags are small.", "Түүний цүнхнүүд жижиг."],
-      ["hats", "Малгайнууд", "🎩", "The hats are big.", "Малгайнууд том."],
-      ["cats", "Муурнууд", "🐈", "The cats are small.", "Муурнууд жижиг."],
+      ["hats", "Малгайнууд", "🎩", "The hats are big.", "Том малгайнууд байна."],
+      ["cats", "Муурнууд", "🐈", "The cats are small.", "Жижиг муурнууд байна."],
     ],
   },
   {
