@@ -6,8 +6,8 @@ import { dstr } from "./store";
 // The practice ladder: every lesson has 4 rounds, each passed with 70%.
 export const ROUNDS = [
   { n: 1, title: "Таних", sub: "Үг, өгүүлбэрийг таньж сонго", emoji: "👀", kinds: ["Lcase", "Lword", "Wen2mn", "Wmn2en", "Smn", "Sen"] },
-  { n: 2, title: "Сонсох", sub: "Сонсоод ойлго", emoji: "👂", kinds: ["Llisten", "Wlisten", "Slisten"] },
-  { n: 3, title: "Бичих", sub: "Өөрөө бич, өгүүлбэр байгуул", emoji: "✍️", kinds: ["Wtype", "Sorder", "Sdict", "Sgap", "Gfill"] },
+  { n: 2, title: "Сонсох", sub: "Сонсоод ойлго", emoji: "👂", kinds: ["Llisten", "Wlisten", "Wlmn", "Slisten", "Sdict"] },
+  { n: 3, title: "Бичих", sub: "Өөрөө бич, өгүүлбэр байгуул", emoji: "✍️", kinds: ["Lfirst", "Wtype", "Sorder", "Sfix", "Sgap", "Gfill"] },
   { n: 4, title: "Холих", sub: "Бүгдийг холиод, өмнөхтэй давт", emoji: "🎯", kinds: null },
 ];
 
@@ -53,7 +53,7 @@ export function buildRound(s, unit, no) {
   const focus = unit.ids.map((id) => C[id]);
   if (no < 4) {
     let out = many(focus, pool, 8, (q) => r.kinds.includes(q.kind));
-    if (out.length < 5) out = [...out, ...many(focus, pool, 8 - out.length)]; // small lessons: top up
+    if (out.length < 5) out = [...out, ...many(focus, pool, 8 - out.length, no === 3 ? (q) => q.skill !== "listening" : undefined)]; // small lessons: top up (the writing round never borrows listening)
     return shuffle(out);
   }
   const review = dueMistakes(s, pool, 2);
