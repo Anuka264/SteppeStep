@@ -5,9 +5,9 @@ import { dstr } from "./store";
 
 // The practice ladder: every lesson has 4 rounds, each passed with 70%.
 export const ROUNDS = [
-  { n: 1, title: "Таних", sub: "Үг, өгүүлбэрийг таньж сонго", emoji: "👀", kinds: ["Lcase", "Lword", "Wen2mn", "Wmn2en", "Smn", "Sen"] },
+  { n: 1, title: "Таних", sub: "Үг, өгүүлбэрийг таньж сонго", emoji: "👀", kinds: ["Lcase", "Lword", "Lfirst", "Wen2mn", "Wmn2en", "Smn", "Sen", "Sgap", "Gfill"] },
   { n: 2, title: "Сонсох", sub: "Сонсоод ойлго", emoji: "👂", kinds: ["Llisten", "Wlisten", "Wlmn", "Slisten", "Sdict"] },
-  { n: 3, title: "Бичих", sub: "Өөрөө бич, өгүүлбэр байгуул", emoji: "✍️", kinds: ["Lfirst", "Wtype", "Sorder", "Sfix", "Sgap", "Gfill"] },
+  { n: 3, title: "Бичих", sub: "Үгийг үсгээр нь бич, өгүүлбэр бич, алдааг зас", emoji: "✍️", kinds: ["Wspell", "Wmissing", "Wtype", "Sorder", "Stype", "Sfix", "Sgapt"] },
   { n: 4, title: "Холих", sub: "Бүгдийг холиод, өмнөхтэй давт", emoji: "🎯", kinds: null },
 ];
 
@@ -37,9 +37,21 @@ function many(concepts, pool, n, filter) {
   for (let pass = 0; pass < 6 && out.length < n; pass++) {
     const c = candidates(concepts, pool).filter(filter || (() => true));
     if (!c.length) break;
-    out.push(...spread(c, n - out.length));
+    // use questions we have not used yet; only repeat once they have all been used
+    const fresh = c.filter((q) => !out.some((o) => o.key === q.key));
+    out.push(...spread(fresh.length ? fresh : c, n - out.length));
   }
   return out;
+}
+
+// shuffle, then try to avoid the same word or sentence twice in a row
+function shuffleApart(list) {
+  let best = shuffle(list);
+  for (let i = 0; i < 30; i++) {
+    if (best.every((q, k) => k === 0 || q.cid !== best[k - 1].cid)) return best;
+    best = shuffle(list);
+  }
+  return best;
 }
 
 const dueMistakes = (s, pool, max) =>
@@ -51,17 +63,24 @@ export function buildRound(s, unit, no) {
   const r = ROUNDS[no - 1];
   const pool = learnedPool(s, unit.id);
   const focus = unit.ids.map((id) => C[id]);
+  const older = pool.filter((c) => !unit.ids.includes(c.id));
   if (no < 4) {
-    let out = many(focus, pool, 8, (q) => r.kinds.includes(q.kind));
-    if (out.length < 5) out = [...out, ...many(focus, pool, 8 - out.length, no === 3 ? (q) => q.skill !== "listening" : undefined)]; // small lessons: top up (the writing round never borrows listening)
-    return shuffle(out);
+    const ok = (q) => r.kinds.includes(q.kind);
+    const mine = candidates(focus, pool).filter(ok);
+    const words = new Set(mine.map((q) => q.cid)).size;
+    // A thin lesson (few words to work with) borrows a few questions from earlier
+    // lessons, so the round is not the same handful of words again and again.
+    const own = older.length && words < 8 ? 6 : 8;
+    let out = spread(mine, own);
+    if (out.length < 8 && older.length) out.push(...spread(candidates(older, pool).filter(ok), 8 - out.length));
+    if (out.length < 5) out = [...out, ...many(focus, pool, 8 - out.length, no === 3 ? (q) => q.skill !== "listening" : undefined)]; // the writing round never borrows listening
+    return shuffleApart(out);
   }
   const review = dueMistakes(s, pool, 2);
   const seen = new Set(review.map((q) => q.key));
-  const older = pool.filter((c) => !unit.ids.includes(c.id));
   const old = older.length ? many(older, pool, 3, (q) => !seen.has(q.key)) : [];
   const main = many(focus, pool, 10 - review.length - old.length);
-  return shuffle([...review, ...old, ...main]);
+  return shuffleApart([...review, ...old, ...main]);
 }
 
 // Unlimited extra practice for one lesson, weak items first
@@ -72,7 +91,7 @@ export function buildFree(s, unit, n) {
     .map((k) => fromKey(k, pool)).filter(Boolean).slice(0, Math.ceil(n * 0.3));
   const seen = new Set(weak.map((q) => q.key));
   const rest = many(focus, pool, n - weak.length, (q) => !seen.has(q.key));
-  return shuffle([...weak, ...rest]);
+  return shuffleApart([...weak, ...rest]);
 }
 
 // How many questions today's mixed practice has: it follows the daily goal.
@@ -104,7 +123,7 @@ export function buildMixed(s, n = 8) {
   }
   const out = [...due, ...picked];
   if (out.length < n) out.push(...many(pool, pool, n - out.length));
-  return shuffle(out);
+  return shuffleApart(out);
 }
 
 export function buildReview(s, n = 8) {

@@ -3,19 +3,19 @@ import { shuffle } from "./util";
 
 export const KINDS = {
   letter: ["Llisten", "Lcase", "Lword", "Lfirst"],
-  word: ["Wen2mn", "Wmn2en", "Wlisten", "Wlmn", "Wtype"],
-  sent: ["Sorder", "Smn", "Sen", "Slisten", "Sdict", "Sgap", "Sfix"],
+  word: ["Wen2mn", "Wmn2en", "Wlisten", "Wlmn", "Wspell", "Wmissing", "Wtype"],
+  sent: ["Sorder", "Smn", "Sen", "Slisten", "Sdict", "Sgap", "Sgapt", "Stype", "Sfix"],
   gap: ["Gfill"],
 };
 export const SKILL = {
   Llisten: "listening", Wlisten: "listening", Wlmn: "listening", Slisten: "listening", Sdict: "listening",
-  Lcase: "alphabet", Lword: "alphabet", Lfirst: "writing",
+  Lcase: "alphabet", Lword: "alphabet", Lfirst: "alphabet",
   Wen2mn: "vocab", Wmn2en: "vocab",
   Smn: "reading", Sen: "reading",
-  Wtype: "writing", Sorder: "writing", Sfix: "writing",
+  Wspell: "writing", Wmissing: "writing", Wtype: "writing", Sorder: "writing", Stype: "writing", Sfix: "writing", Sgapt: "writing",
   Sgap: "grammar", Gfill: "grammar",
 };
-export const KIND_DIFF = { Lcase: 1, Llisten: 1, Lword: 2, Lfirst: 2, Wen2mn: 1, Wmn2en: 2, Wlisten: 1, Wlmn: 2, Wtype: 3, Smn: 2, Sen: 2, Slisten: 2, Sdict: 3, Sorder: 3, Sfix: 3, Sgap: 2, Gfill: 2 };
+export const KIND_DIFF = { Lcase: 1, Llisten: 1, Lword: 2, Lfirst: 2, Wen2mn: 1, Wmn2en: 2, Wlisten: 1, Wlmn: 2, Wspell: 2, Wmissing: 2, Wtype: 3, Smn: 2, Sen: 2, Slisten: 2, Sdict: 3, Sorder: 3, Stype: 3, Sfix: 3, Sgap: 2, Sgapt: 3, Gfill: 2 };
 export const SKILL_MN = { alphabet: "Цагаан толгой", vocab: "Үгсийн сан", reading: "Унших", grammar: "Дүрэм", listening: "Сонсгол", writing: "Бичих" };
 
 // Builds one question about concept c. `pool` = everything the student has been
@@ -24,7 +24,8 @@ export const SKILL_MN = { alphabet: "Цагаан толгой", vocab: "Үгс�
 //
 // LISTENING questions: audio first, and NO English text on screen (pictures or
 // Mongolian meanings instead), so they test hearing, not spelling.
-// WRITING questions: the student produces English from Mongolian or from an error.
+// WRITING questions: the student PRODUCES English (spells, types or builds it)
+// from a Mongolian meaning, a picture or a wrong sentence.
 export function makeQ(kind, c, pool) {
   const L = pool.filter((x) => x.type === "letter");
   const W = pool.filter((x) => x.type === "word");
@@ -36,6 +37,13 @@ export function makeQ(kind, c, pool) {
   // Typing is only asked once every letter in the text has been taught
   const have = new Set(L.map((x) => x.up));
   const typeable = (t) => [...t.toUpperCase().replace(/[^A-Z]/g, "")].every((ch) => have.has(ch));
+  // the sentence with one taught word blanked out (null if that is not possible)
+  const blanked = () => {
+    const t = c.target && C["W:" + c.target.toLowerCase()];
+    if (!t || !pool.includes(t)) return null;
+    const re = new RegExp("\\b" + c.target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+    return re.test(c.en) ? { t, text: c.en.replace(re, "___") } : null;
+  };
 
   let q = null;
   switch (kind) {
@@ -58,7 +66,7 @@ export function makeQ(kind, c, pool) {
       break;
     }
     case "Lfirst": {
-      // writing for the alphabet: see the picture and meaning, type the first letter of the English word
+      // type the first letter of the English word (alphabet recognition, kept out of the writing round)
       const w = C["W:" + c.word];
       if (w && w.en[0].toUpperCase() === c.up) q = { type: "type", q: w.emoji + " " + w.mn, a: c.up, tip: w.en, ask: "Англи үг ямар үсгээр эхэлдэг вэ? Үсгийг бич" };
       break;
@@ -89,11 +97,38 @@ export function makeQ(kind, c, pool) {
       if (o) q = { type: "listen", say: c.en, a: c.mn, opts: o, tip: c.en, ask: "Сонсоод монгол утгыг нь сонго" };
       break;
     }
+    case "Wspell": {
+      // WRITING: spell the word from its picture and Mongolian meaning, using letter tiles
+      if (c.en.includes(" ")) break;
+      const letters = c.en.toLowerCase().split("");
+      if (letters.length < 2 || letters.length > 10) break;
+      q = { type: "order", q: c.emoji + " " + c.mn, a: letters.join(" "), words: letters, ask: "Үгийг үсгээр нь бич: үсгүүдийг зөв дарааллаар нь дар" };
+      break;
+    }
+    case "Wmissing": {
+      // WRITING: a word with one letter missing: type the missing letter.
+      // Only a letter that has already been taught is ever blanked out.
+      if (c.en.includes(" ")) break;
+      const chars = c.en.toLowerCase().split("");
+      if (chars.length < 3) break;
+      const spots = chars.map((ch, i) => i).filter((i) => have.has(chars[i].toUpperCase()));
+      if (!spots.length) break;
+      const at = spots[Math.floor(Math.random() * spots.length)];
+      const shown = chars.map((ch, i) => (i === at ? "_" : ch)).join(" ");
+      q = { type: "type", q: shown, hint: c.emoji + " " + c.mn, a: chars[at], tip: c.en, ask: "Дутуу үсгийг бич" };
+      break;
+    }
     case "Wtype":
+      // WRITING: type the word from its Mongolian meaning
       if (typeable(c.en)) q = { type: "type", q: c.emoji + " " + c.mn, a: c.en, ask: "Англиар бич" };
       break;
     case "Sorder":
+      // WRITING: build the sentence from word tiles
       q = { type: "order", q: c.mn, a: c.words.join(" "), words: c.words, ask: "Англиар өгүүлбэр байгуул" };
+      break;
+    case "Stype":
+      // WRITING: translate the whole sentence by typing it
+      if (typeable(c.en)) q = { type: "type", q: c.mn, a: c.en, ask: "Англиар бүтэн өгүүлбэрээр бич" };
       break;
     case "Smn": {
       const o = opts(S, (x) => x.mn, c.mn);
@@ -116,7 +151,7 @@ export function makeQ(kind, c, pool) {
       if (typeable(c.en)) q = { type: "dictate", say: c.en, a: c.en, tip: c.mn, ask: "Сонсоод бич" };
       break;
     case "Sfix": {
-      // a sentence with a wrong am / is / are: the student types the corrected sentence
+      // WRITING: a sentence with a wrong am / is / are: type the corrected sentence
       const m = c.en.match(/\b(am|is|are)\b/i);
       if (!m || !typeable(c.en)) break;
       const others = ["am", "is", "are"].filter((x) => x !== m[1].toLowerCase());
@@ -126,13 +161,16 @@ export function makeQ(kind, c, pool) {
       break;
     }
     case "Sgap": {
-      // blank out one taught word; the Mongolian translation is shown so only one answer fits
-      const t = c.target && C["W:" + c.target.toLowerCase()];
-      if (!t || !pool.includes(t)) break;
-      const re = new RegExp("\\b" + c.target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
-      if (!re.test(c.en)) break;
-      const o = opts(W, (x) => x.en, t.en);
-      if (o) q = { type: "mc", q: c.en.replace(re, "___"), hint: c.mn, a: t.en, opts: o, ask: "Хоосон зайг бөглө" };
+      // choose the missing word; the Mongolian translation is shown so only one answer fits
+      const b = blanked();
+      const o = b && opts(W, (x) => x.en, b.t.en);
+      if (o) q = { type: "mc", q: b.text, hint: c.mn, a: b.t.en, opts: o, ask: "Хоосон зайг бөглө" };
+      break;
+    }
+    case "Sgapt": {
+      // WRITING: type the missing word
+      const b = blanked();
+      if (b && typeable(b.t.en)) q = { type: "type", q: b.text, hint: c.mn, a: b.t.en, ask: "Дутуу үгийг бич" };
       break;
     }
     case "Gfill":
