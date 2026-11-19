@@ -50,6 +50,10 @@ function Student({ l, onRemove }) {
           {sc ? (
             <>
               <p className="muted">{sc.passed.length} / {UNITS.length} хичээл давсан</p>
+              {sc.exams?.length > 0 && <>
+                <h3>7 хоногийн шалгалтууд</h3>
+                {sc.exams.slice(0, 4).map((exam) => <p className="ul" key={exam.date + exam.total}>📝 {exam.date}: {exam.score} / {exam.total}</p>)}
+              </>}
               {UNITS.map((u) => (
                 <p key={u.id} className="ul">{sc.passed.includes(u.id) ? "✅" : sc.rounds?.[u.id] ? "🔄 " + Object.keys(sc.rounds[u.id]).length + "/4" : sc.learned.includes(u.id) ? "📖" : "▫️"} {u.title}</p>
               ))}

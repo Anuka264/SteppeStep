@@ -1,4 +1,49 @@
-# React + Vite
+# SteppeStep
+
+Mongolian-first English learning PWA for a structured A1→C1 learning journey.
+
+## DevOps workflow
+
+This project includes two lightweight DevOps tools:
+
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs `npm ci`, linting, the curriculum check, and a production build on every push and pull request. A failed check blocks an unsafe change from being merged.
+- **Docker + Nginx** (`Dockerfile`, `nginx.conf`) creates the same production image on every machine and serves the PWA with the correct React fallback routing.
+
+Run the container locally:
+
+```bash
+docker build -t steppestep .
+docker run --rm -p 5173:80 steppestep
+```
+
+If the deployed build needs Supabase, pass the public Vite settings at build time:
+
+```bash
+docker build -t steppestep \
+  --build-arg VITE_SUPABASE_URL="https://YOUR-PROJECT.supabase.co" \
+  --build-arg VITE_SUPABASE_KEY="YOUR_PUBLIC_ANON_KEY" .
+```
+
+Never put `ANTHROPIC_API_KEY` in the Docker image or frontend; keep it in Supabase Edge Function secrets.
+
+## Local development
+
+```bash
+npm install
+npm run dev -- --port 5173
+```
+
+Useful checks:
+
+```bash
+npm run lint
+npm run check
+npm run build
+```
+
+---
+
+## Original Vite notes
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 

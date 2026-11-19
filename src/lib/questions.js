@@ -124,11 +124,11 @@ export function makeQ(kind, c, pool) {
       break;
     case "Sorder":
       // WRITING: build the sentence from word tiles
-      q = { type: "order", q: c.mn, a: c.words.join(" "), words: c.words, ask: "Англиар өгүүлбэр байгуул" };
+      if (c.type === "sent" && c.words?.length) q = { type: "order", q: c.mn, a: c.words.join(" "), words: c.words, ask: "Англиар өгүүлбэр байгуул" };
       break;
     case "Stype":
       // WRITING: translate the whole sentence by typing it
-      if (typeable(c.en)) q = { type: "type", q: c.mn, a: c.en, ask: "Англиар бүтэн өгүүлбэрээр бич" };
+      if (c.type === "sent" && typeable(c.en)) q = { type: "type", q: c.mn, a: c.en, ask: "Англиар бүтэн өгүүлбэрээр бич" };
       break;
     case "Smn": {
       const o = opts(S, (x) => x.mn, c.mn);
@@ -152,7 +152,7 @@ export function makeQ(kind, c, pool) {
       break;
     case "Sfix": {
       // WRITING: a sentence with a wrong am / is / are: type the corrected sentence
-      const m = c.en.match(/\b(am|is|are)\b/i);
+      const m = c.type === "sent" && c.en?.match(/\b(am|is|are)\b/i);
       if (!m || !typeable(c.en)) break;
       const others = ["am", "is", "are"].filter((x) => x !== m[1].toLowerCase());
       const pick = others[Math.floor(Math.random() * others.length)];

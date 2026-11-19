@@ -18,6 +18,7 @@ export function buildSummary(s, scopes) {
       learned: Object.keys(s.learned),
       rounds: s.rounds || {},
       skills: Object.fromEntries(Object.entries(s.stats).map(([k, v]) => [k, v.diff])),
+      exams: (s.exams || []).slice(0, 8),
     };
   }
   if (scopes.weak) {

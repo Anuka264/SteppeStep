@@ -1,0 +1,72 @@
+import { useRef, useState } from "react";
+import { DEFAULT_PROFILE, saveLocalProfile } from "../lib/profile";
+
+const progress = (value, target) => Math.min(100, Math.round((value / target) * 100));
+const AVATARS = ["🌱", "🦊", "🐼", "🐯", "🐸", "🐰", "🦄", "🐙", "🚀", "🧙"];
+
+export default function Profile({ state, authProfile, localProfile, cloudOn, onChange, onBack, onAccount }) {
+  const [draft, setDraft] = useState({ ...DEFAULT_PROFILE, ...localProfile, ...(authProfile ? { name: authProfile.name } : {}) });
+  const [editing, setEditing] = useState(false);
+  const photoRef = useRef(null);
+  const completed = Object.keys(state.passed || {}).length;
+  const learned = Object.keys(state.learned || {}).length;
+  const games = state.gamesPlayed || 0;
+  const achievements = [
+    { icon: "🌱", title: "Анхны алхам", desc: "Эхний хичээлээ дуусга", value: completed, target: 1, color: "green" },
+    { icon: "🔥", title: "Тууштай сурагч", desc: "7 өдрийн streak", value: state.streak, target: 7, color: "orange" },
+    { icon: "⭐", title: "XP цуглуулагч", desc: "100 XP цуглуул", value: state.xp, target: 100, color: "purple" },
+    { icon: "🎮", title: "Тоглоомын мастер", desc: "5 тоглоом тогло", value: games, target: 5, color: "blue" },
+  ];
+  const participating = !!draft.leaderboardOptIn;
+
+  function update(next) {
+    const value = { ...draft, ...next };
+    setDraft(value);
+    saveLocalProfile(value);
+    onChange?.(value);
+  }
+
+  function choosePhoto(event) {
+    const file = event.target.files?.[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => {
+        const size = 320;
+        const canvas = document.createElement("canvas");
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const scale = Math.max(size / image.width, size / image.height);
+        const width = image.width * scale; const height = image.height * scale;
+        ctx.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+        update({ photo: canvas.toDataURL("image/jpeg", .82) });
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  }
+
+  return <div className="profile-page">
+    <div className="top"><button className="back" onClick={onBack} aria-label="Буцах">←</button><div><span className="muted top-kicker">ТАНЫН СУРАЛЦАХ ЗАМ</span><h1>Профайл</h1></div></div>
+    <div className="profile-layout">
+      <main>
+        <section className="profile-hero">
+          <div className="profile-cover"><div className="manga-cover-art" aria-hidden="true"><span>🌸</span><b>GO!</b><span>⚡</span></div></div>
+          <div className="profile-identity"><button className={"avatar-large" + (draft.photo ? " has-photo" : "")} onClick={() => photoRef.current?.click()} aria-label="Зураг солих">{draft.photo ? <img src={draft.photo} alt="" /> : draft.avatar || "🌱"}</button><div className="identity-copy"><h2>{draft.name}</h2><p>{draft.bio}</p><span className="profile-level">⛰️ A1 · Эхлэгч</span></div><button className="btn alt profile-edit-btn" onClick={() => setEditing((value) => !value)}>{editing ? "Болих" : "Засах"}</button></div>
+          <input ref={photoRef} hidden type="file" accept="image/*" onChange={choosePhoto} />
+          {editing && <div className="profile-edit-form"><label>Нэр<input className="input" value={draft.name} maxLength={40} onChange={(e) => update({ name: e.target.value })} /></label><label>Танилцуулга<input className="input" value={draft.bio} maxLength={80} onChange={(e) => update({ bio: e.target.value })} /></label><div className="avatar-picker"><b>Avatar style</b><small className="muted">Өөрийн дүрээ сонгоно уу.</small><div className="avatar-options">{AVATARS.map((avatar) => <button type="button" className={"avatar-option" + (!draft.photo && draft.avatar === avatar ? " selected" : "")} key={avatar} onClick={() => update({ avatar, photo: "" })}>{avatar}</button>)}</div></div><button type="button" className="btn" onClick={() => photoRef.current?.click()}>📷 Өөрийн зураг сонгох</button><small className="muted">Зураг энэ төхөөрөмж дээр хадгалагдана.</small></div>}
+        </section>
+
+        <section className="profile-stats"><div><strong>{state.streak}</strong><span>🔥 Өдрийн streak</span></div><div><strong>{state.xp}</strong><span>⭐ Нийт XP</span></div><div><strong>{learned}</strong><span>📚 Үзсэн хичээл</span></div><div><strong>{state.todayCount}</strong><span>✅ Өнөөдрийн асуулт</span></div></section>
+
+        <div className="profile-section-title"><h2>Амжилтууд</h2><span>{achievements.filter((a) => a.value >= a.target).length} / {achievements.length} нээгдсэн</span></div>
+        <section className="achievement-list">{achievements.map((item) => <article className={"achievement " + item.color} key={item.title}><div className="achievement-icon">{item.icon}</div><div className="achievement-copy"><div className="achievement-heading"><b>{item.title}</b><span>{Math.min(item.value, item.target)} / {item.target}</span></div><p>{item.desc}</p><div className="mini-bar"><i style={{ width: progress(item.value, item.target) + "%" }} /></div></div></article>)}</section>
+        {cloudOn && <button className="btn alt account-button" onClick={onAccount}>⚙️ Бүртгэл, багшийн холбоос</button>}
+      </main>
+
+      <aside className="profile-rail"><section className="leaderboard-panel"><div className="profile-section-title"><h2>Leaderboard</h2><span>{participating ? "Оролцож байна" : "Нээлттэй сонголт"}</span></div><p className="muted">Оролцож буй хүмүүсийг энд харуулна.</p><label className="leaderboard-toggle"><input type="checkbox" checked={participating} onChange={(e) => update({ leaderboardOptIn: e.target.checked })} /><span><b>Leaderboard-д оролцох</b><small>{participating ? "Таны XP бусад оролцогчдод харагдана." : "Та одоогоор бусдад харагдахгүй."}</small></span></label>{participating ? <><div className="leaderboard-list"><div className="leader-row me"><strong className="rank">👑</strong><span className="leader-avatar">{draft.photo ? <img src={draft.photo} alt="" /> : draft.avatar || "🌱"}</span><span className="leader-name"><b>{draft.name || "Сурагч"}</b><small>Энэ бол чи · одоогоор #1</small></span><strong className="leader-xp">{state.xp} XP</strong></div></div><div className="leaderboard-empty">Одоогоор өөр оролцогч алга. Найз тань оролцвол энд харагдана.</div></> : <div className="leaderboard-locked">🏆 Оролцох эсэхээ та өөрөө шийднэ. Идэвхжүүлбэл leaderboard-д нэгдэнэ.</div>}</section><section className="profile-tip"><span>💡</span><div><b>Жижиг зөвлөгөө</b><p>Өдөр бүр нэг жижиг зорилго биелүүлбэл том ахиц ирнэ.</p></div></section></aside>
+    </div>
+  </div>;
+}

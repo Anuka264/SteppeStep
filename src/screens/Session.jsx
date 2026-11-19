@@ -3,7 +3,7 @@ import { record } from "../lib/store";
 import { shuffle, norm } from "../lib/util";
 import { say } from "../lib/speech";
 
-function Exercise({ item, locked, onSubmit }) {
+export function Exercise({ item, locked, onSubmit, autoSpeak = true }) {
   const [val, setVal] = useState("");
   const [picked, setPicked] = useState([]);
   const [sel, setSel] = useState(null);
@@ -11,8 +11,8 @@ function Exercise({ item, locked, onSubmit }) {
   const speakOnly = item.type === "listen" || item.type === "dictate";
 
   useEffect(() => {
-    if (speakOnly) say(item.say);
-  }, [item, speakOnly]);
+    if (autoSpeak && speakOnly) say(item.say);
+  }, [autoSpeak, item, speakOnly]);
 
   const isMc = item.type === "mc" || item.type === "listen";
   const isText = item.type === "type" || item.type === "dictate";

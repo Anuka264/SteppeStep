@@ -1,27 +1,40 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { fresh, load, save } from "./lib/store";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { fresh, load, save, recordExam, recordGame } from "./lib/store";
 import { UNITS } from "./lib/concepts";
 import { buildFree, buildMixed, buildReview, buildRound, sessionLen } from "./lib/session";
 import { supabase } from "./lib/supabase";
 import * as cloud from "./lib/cloud";
 import Home from "./screens/Home";
-import Unit from "./screens/Unit";
-import Learn from "./screens/Learn";
-import Session from "./screens/Session";
-import Mistakes from "./screens/Mistakes";
-import Account from "./screens/Account";
-import Teacher from "./screens/Teacher";
+import { loadLocalProfile } from "./lib/profile";
+import { buildWeeklyExam } from "./lib/exam";
+import Sidebar from "./components/Sidebar";
+
+// Keep the first paint small; secondary screens load only when opened.
+const Unit = lazy(() => import("./screens/Unit"));
+const Learn = lazy(() => import("./screens/Learn"));
+const Session = lazy(() => import("./screens/Session"));
+const Mistakes = lazy(() => import("./screens/Mistakes"));
+const Account = lazy(() => import("./screens/Account"));
+const Teacher = lazy(() => import("./screens/Teacher"));
+const Flashcards = lazy(() => import("./screens/Flashcards"));
+const Games = lazy(() => import("./screens/Games"));
+const Exam = lazy(() => import("./screens/Exam"));
+const Tutor = lazy(() => import("./screens/Tutor"));
+const Profile = lazy(() => import("./screens/Profile"));
 
 export default function App() {
   const [s, setS] = useState(load);
+  const [localProfile, setLocalProfile] = useState(loadLocalProfile);
   const [view, setView] = useState("home");
+  const [menuOpen, setMenuOpen] = useState(true);
   const [ui, setUi] = useState(0); // selected unit index
   const [run, setRun] = useState({ items: [], unitId: null, round: 0 });
+  const [examItems, setExamItems] = useState([]);
   const [auth, setAuth] = useState({ ready: !supabase, session: null, profile: null });
   const [links, setLinks] = useState([]);
   const [synced, setSynced] = useState(false);
   const sRef = useRef(s);
-  sRef.current = s;
+  useEffect(() => { sRef.current = s; }, [s]);
 
   // every change to progress is stamped, so we can tell which copy is newer
   const update = (v) => setS((p) => ({ ...(typeof v === "function" ? v(p) : v), savedAt: Date.now() }));
@@ -85,7 +98,7 @@ export default function App() {
     setView("session");
   };
   const finishLearn = () => {
-    const s2 = { ...s, learned: { ...s.learned, [unit.id]: true } };
+    const s2 = { ...s, learned: { ...s.learned, [unit.id]: true }, learnedAt: { ...(s.learnedAt || {}), [unit.id]: s.day } };
     update(s2);
     go(buildRound(s2, unit, 1), unit.id, 1);
   };
@@ -100,19 +113,43 @@ export default function App() {
     }
     setView(run.unitId ? "unit" : "home");
   };
+  const startExam = () => {
+    setExamItems(buildWeeklyExam(s));
+    setView("exam");
+  };
+  const finishExam = (score, total, items) => {
+    const topics = [...new Set(items.map((item) => item.topic).filter(Boolean))];
+    update((previous) => recordExam(previous, { score, total, topics }));
+    setView("home");
+  };
+  const navigate = (next) => {
+    if (next === "exam") return startExam();
+    setView(next);
+  };
 
   if (supabase && !auth.ready) return <main className="app"><p className="muted">Түр хүлээнэ үү…</p></main>;
 
   if (auth.profile?.role === "teacher") {
     return (
-      <main className="app">
-        <Teacher auth={auth} links={links} onRefresh={refresh} onSignOut={signOut} />
+      <main className="app teacher-app">
+        <section className="content"><Suspense fallback={<div className="screen-loading">Түр хүлээнэ үү…</div>}><Teacher auth={auth} links={links} onRefresh={refresh} onSignOut={signOut} /></Suspense></section>
       </main>
     );
   }
 
   return (
-    <main className="app">
+    <main className={"app" + (menuOpen ? " menu-open" : " menu-closed")}>
+      <Sidebar
+        open={menuOpen}
+        view={view}
+        profile={auth.profile ? { ...auth.profile, photo: localProfile.photo || auth.profile.photo, avatar: localProfile.avatar || auth.profile.avatar } : localProfile}
+        cloudOn={!!supabase}
+        learned={Object.keys(s.learned || {}).length > 0}
+        onToggle={() => setMenuOpen((open) => !open)}
+        onNavigate={navigate}
+      />
+      <section className="content">
+      <Suspense fallback={<div className="screen-loading">Түр хүлээнэ үү…</div>}>
       {view === "home" && (
         <Home
           s={s}
@@ -124,10 +161,17 @@ export default function App() {
           onPractice={() => go(buildMixed(s, sessionLen(s)))}
           onMistakes={() => setView("mistakes")}
           onGoal={(g) => update({ ...s, goal: g })}
+          onRestDays={(days) => update({ ...s, restDays: days })}
+          onFlashcards={() => setView("flashcards")}
+          onGames={() => setView("games")}
+          onExam={startExam}
         />
       )}
       {view === "account" && (
         <Account auth={auth} links={links} state={s} onBack={() => setView("home")} onRefresh={refresh} onChanged={refresh} onSignOut={signOut} />
+      )}
+      {view === "profile" && (
+        <Profile state={s} authProfile={auth.profile} localProfile={localProfile} cloudOn={!!supabase} onChange={setLocalProfile} onBack={() => setView("home")} onAccount={() => setView("account")} />
       )}
       {view === "unit" && (
         <Unit
@@ -153,6 +197,12 @@ export default function App() {
         />
       )}
       {view === "mistakes" && <Mistakes s={s} onBack={() => setView("home")} onReview={() => go(buildReview(s))} />}
+      {view === "flashcards" && <Flashcards s={s} onChange={update} onBack={() => setView("home")} />}
+      {view === "games" && <Games s={s} onScore={(ok) => update((previous) => recordGame(previous, ok))} onBack={() => setView("home")} />}
+      {view === "tutor" && <Tutor onBack={() => setView("home")} />}
+      {view === "exam" && <Exam state={s} items={examItems} onChange={update} onBack={() => setView("home")} onFinish={finishExam} />}
+      </Suspense>
+      </section>
     </main>
   );
 }

@@ -21,16 +21,13 @@ export default function Unit({ unit, index, s, onBack, onLearn, onRound, onFree 
 
       <h2 className="sec">Дасгалын шат</h2>
       <p className="muted">Шат бүрийг 70%-иар давна. 4 шатыг бүгдийг давбал дараагийн хичээл нээгдэнэ.</p>
-      <div className="ladder">
+      <div className="ladder-intro"><span>🗺️</span><div><b>Түвшний аялал</b><small>Алхам бүрээр нэг шинэ чадвар нээнэ.</small></div><span>🌸</span></div>
+      <div className="ladder-map">
         {ROUNDS.map((r) => {
           const locked = !learned || (r.n > 1 && !ok(r.n - 1));
-          return (
-            <button key={r.n} className={"step" + (ok(r.n) ? " ok" : "")} disabled={locked} onClick={() => onRound(r.n)}>
-              <span className="no">{ok(r.n) ? "✅" : r.emoji}</span>
-              <span><b>{r.n}. {r.title}</b><span className="sub">{r.sub}</span></span>
-            </button>
-          );
+          return <div className={"map-step stop-" + r.n} key={r.n}><button className={"step" + (ok(r.n) ? " ok" : "")} disabled={locked} onClick={() => onRound(r.n)}><span className="no">{ok(r.n) ? "✅" : r.emoji}</span><span><b>{r.n}. {r.title}</b><span className="sub">{r.sub}</span></span><span className="step-go">{locked ? "🔒" : "→"}</span></button></div>;
         })}
+        <div className="map-finish">🏁 <span>Энд хүрээд дараагийн хичээл нээгдэнэ!</span></div>
       </div>
       {allDone && <div className="card res"><b>Хичээл давлаа! 🎉 Дараагийн хичээл нээгдсэн.</b></div>}
 
