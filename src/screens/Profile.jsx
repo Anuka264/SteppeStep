@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DEFAULT_PROFILE, saveLocalProfile } from "../lib/profile";
 import { UNITS } from "../lib/concepts";
+import * as cloud from "../lib/cloud";
 
 const progress = (value, target) => Math.min(100, Math.round((value / target) * 100));
 const AVATARS = ["🌱", "🦊", "🐼", "🐯", "🐸", "🐰", "🦄", "🐙", "🚀", "🧙"];
@@ -8,8 +9,10 @@ const LEVEL_LABELS = { A1: "Эхлэгч", A2: "Анхан дунд", B1: "Ду�
 const LEVEL_BADGES = { A1: "🌱", A2: "🌸", B1: "⚔️", B2: "🔥", C1: "⚡", C2: "👑" };
 
 export default function Profile({ state, authProfile, localProfile, cloudOn, onChange, onBack, onAccount }) {
-  const [draft, setDraft] = useState({ ...DEFAULT_PROFILE, ...localProfile, ...(authProfile ? { name: authProfile.name } : {}) });
+  const [draft, setDraft] = useState({ ...DEFAULT_PROFILE, ...localProfile, ...(authProfile ? { name: authProfile.name, leaderboardOptIn: !!authProfile.leaderboard_opt_in, avatar: authProfile.leaderboard_avatar || localProfile.avatar } : {}) });
   const [editing, setEditing] = useState(false);
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [leaderboardError, setLeaderboardError] = useState("");
   const photoRef = useRef(null);
   const completed = Object.keys(state.passed || {}).length;
   const learned = Object.keys(state.learned || {}).length;
@@ -25,11 +28,33 @@ export default function Profile({ state, authProfile, localProfile, cloudOn, onC
   ];
   const participating = !!draft.leaderboardOptIn;
 
+  const refreshLeaderboard = useCallback(async () => {
+    if (!cloudOn) return;
+    try {
+      setLeaderboardError("");
+      setLeaderboard(await cloud.getLeaderboard());
+    } catch (error) {
+      console.error("Leaderboard load failed", error);
+      setLeaderboardError("Leaderboard одоогоор ачаалагдсангүй.");
+    }
+  }, [cloudOn]);
+
+  useEffect(() => {
+    const task = window.setTimeout(() => { refreshLeaderboard(); }, 0);
+    return () => window.clearTimeout(task);
+  }, [refreshLeaderboard]);
+
   function update(next) {
     const value = { ...draft, ...next };
     setDraft(value);
     saveLocalProfile(value);
     onChange?.(value);
+    if (cloudOn && (Object.prototype.hasOwnProperty.call(next, "leaderboardOptIn") || Object.prototype.hasOwnProperty.call(next, "avatar"))) {
+      cloud.setLeaderboardOptIn(value.leaderboardOptIn, value.avatar).then(refreshLeaderboard).catch((error) => {
+        console.error("Leaderboard preference update failed", error);
+        setLeaderboardError("Leaderboard тохиргоог хадгалж чадсангүй.");
+      });
+    }
   }
 
   function choosePhoto(event) {
@@ -72,7 +97,7 @@ export default function Profile({ state, authProfile, localProfile, cloudOn, onC
         {cloudOn && <button className="btn alt account-button" onClick={onAccount}>⚙️ Бүртгэл, багшийн холбоос</button>}
       </main>
 
-      <aside className="profile-rail"><section className="leaderboard-panel"><div className="profile-section-title"><h2>Leaderboard</h2><span>{participating ? "Оролцож байна" : "Нээлттэй сонголт"}</span></div><p className="muted">Оролцож буй хүмүүсийг энд харуулна.</p><label className="leaderboard-toggle"><input type="checkbox" checked={participating} onChange={(e) => update({ leaderboardOptIn: e.target.checked })} /><span><b>Leaderboard-д оролцох</b><small>{participating ? "Таны XP бусад оролцогчдод харагдана." : "Та одоогоор бусдад харагдахгүй."}</small></span></label>{participating ? <><div className="leaderboard-list"><div className="leader-row me"><strong className="rank">👑</strong><span className="leader-avatar">{draft.photo ? <img src={draft.photo} alt="" /> : draft.avatar || "🌱"}</span><span className="leader-name"><b>{draft.name || "Сурагч"}</b><small>Энэ бол чи · одоогоор #1</small></span><strong className="leader-xp">{state.xp} XP</strong></div></div><div className="leaderboard-empty">Одоогоор өөр оролцогч алга. Найз тань оролцвол энд харагдана.</div></> : <div className="leaderboard-locked">🏆 Оролцох эсэхээ та өөрөө шийднэ. Идэвхжүүлбэл leaderboard-д нэгдэнэ.</div>}</section><section className="profile-tip"><span>💡</span><div><b>Жижиг зөвлөгөө</b><p>Өдөр бүр нэг жижиг зорилго биелүүлбэл том ахиц ирнэ.</p></div></section></aside>
+      <aside className="profile-rail"><section className="leaderboard-panel"><div className="profile-section-title"><h2>Leaderboard</h2><span>{participating ? "Оролцож байна" : "Нээлттэй сонголт"}</span></div><p className="muted">Оролцогчдын XP-г эрэмбэлж харуулна.</p><label className="leaderboard-toggle"><input type="checkbox" checked={participating} onChange={(e) => update({ leaderboardOptIn: e.target.checked })} /><span><b>Leaderboard-д оролцох</b><small>{participating ? "Таны нэр, avatar, XP бусад оролцогчдод харагдана." : "Та одоогоор бусдад харагдахгүй."}</small></span></label>{participating ? <><div className="leaderboard-list">{leaderboard.map((row) => <div className={"leader-row" + (row.is_me ? " me" : "")} key={(row.rank || 0) + ":" + row.name}><strong className="rank">{row.rank === 1 ? "👑" : `#${row.rank}`}</strong><span className="leader-avatar">{row.avatar || "🌱"}</span><span className="leader-name"><b>{row.name || "Сурагч"}</b><small>{row.is_me ? "Энэ бол чи" : "Оролцогч"}</small></span><strong className="leader-xp">{row.xp || 0} XP</strong></div>)}</div>{leaderboardError ? <div className="leaderboard-empty">{leaderboardError}</div> : !leaderboard.length ? <div className="leaderboard-empty">Оролцогчдыг ачаалж байна…</div> : null}</> : <div className="leaderboard-locked">🏆 Оролцох эсэхээ та өөрөө шийднэ. Идэвхжүүлбэл leaderboard-д нэгдэнэ.</div>}</section><section className="profile-tip"><span>💡</span><div><b>Жижиг зөвлөгөө</b><p>Өдөр бүр нэг жижиг зорилго биелүүлбэл том ахиц ирнэ.</p></div></section></aside>
     </div>
   </div>;
 }

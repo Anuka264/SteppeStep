@@ -71,6 +71,25 @@ export async function deleteAccount(currentEmail, password) {
   if (error) throw error;
 }
 
+export async function setLeaderboardOptIn(optIn, avatar = "🌱") {
+  const { error } = await supabase.rpc("set_leaderboard_opt_in", {
+    p_opt_in: !!optIn,
+    p_avatar: String(avatar || "🌱").slice(0, 16),
+  });
+  if (error) throw error;
+}
+
+export async function syncLeaderboardProgress() {
+  const { error } = await supabase.rpc("sync_leaderboard_progress");
+  if (error) throw error;
+}
+
+export async function getLeaderboard() {
+  const { data, error } = await supabase.rpc("get_leaderboard");
+  if (error) throw error;
+  return data || [];
+}
+
 export async function createProfile(uid, name, role) {
   const { error } = await supabase.from("profiles").insert({ id: uid, role, name });
   if (error) throw error;
@@ -91,6 +110,9 @@ export async function getProfile(uid) {
 export async function pushState(uid, state, { normalize = true } = {}) {
   const { error } = await supabase.from("progress").upsert({ student_id: uid, state, updated_at: new Date().toISOString() });
   if (error) throw error;
+  // Ranking is derived from the authoritative progress row. Older projects
+  // without the optional RPC can still use the normal progress backup.
+  syncLeaderboardProgress().catch((leaderboardError) => console.warn("Leaderboard sync unavailable", leaderboardError));
   // Keep small, queryable copies in sync for reports and the future teacher view.
   // The JSON backup above remains authoritative, so an older database that has
   // not run the optional migration still works normally.
