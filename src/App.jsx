@@ -202,7 +202,7 @@ export default function App() {
   // a previous student's dashboard or any teacher-only controls.
   if (supabase && (!auth.session || !auth.profile)) {
     return (
-      <main className="app auth-app">
+      <main className="app app-scale-80 auth-app">
         <section className="content"><Suspense fallback={<div className="screen-loading">Түр хүлээнэ үү…</div>}><Account auth={auth} links={[]} state={s} front onBack={() => {}} onRefresh={refreshAuth} onChanged={refreshAuth} onSignOut={signOut} /></Suspense></section>
       </main>
     );
