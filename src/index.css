@@ -610,6 +610,12 @@ body { min-height: 100vh; min-height: 100dvh; }
 }
 .sidebar.closed { height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; }
 .teacher-app .content { width: 100%; max-width: none; margin-inline: 0; }
+/* Authenticated desktop views use a calmer 80% UI scale so the first
+   signed-in screen fits comfortably without changing the login screen or
+   reducing readability on smaller devices. */
+@media (min-width: 900px) {
+  .app.app-scale-80:not(.auth-app) { zoom: .8; width: 125%; min-height: 125vh; min-height: 125dvh; }
+}
 @media (max-width: 1120px) {
   .app { padding: 0; }
   .content { padding-inline: clamp(16px, 2.6vw, 30px); }

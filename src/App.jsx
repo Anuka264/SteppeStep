@@ -210,14 +210,14 @@ export default function App() {
 
   if (auth.profile?.role === "teacher") {
     return (
-      <main className="app teacher-app">
+      <main className="app app-scale-80 teacher-app">
         <section className="content"><Suspense fallback={<div className="screen-loading">Түр хүлээнэ үү…</div>}><Teacher auth={auth} links={links} onRefresh={refresh} onSignOut={signOut} /></Suspense></section>
       </main>
     );
   }
 
   return (
-    <main className={"app" + (menuOpen ? " menu-open" : " menu-closed")}>
+    <main className={"app app-scale-80" + (menuOpen ? " menu-open" : " menu-closed")}>
       <Sidebar
         open={menuOpen}
         view={view}

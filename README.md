@@ -1,6 +1,6 @@
 # SteppeStep
 
-SteppeStep is a Mongolian-first English learning PWA for a structured A1 to C2 learning journey. It is deployed publicly at https://steppestep.onrender.com.
+SteppeStep is an English-learning PWA designed for Mongolian-speaking learners who need an accessible, guided alternative to paid or limited local practice options. It supports a structured A1 to C2 learning journey and is deployed publicly at https://steppestep.onrender.com.
 
 ## DevOps workflow
 
@@ -46,6 +46,8 @@ Additional Redirect URL: https://steppestep.onrender.com/**
 ```
 
 The local redirect `http://localhost:5173/**` may remain for local development. The local Docker smoke-test address `http://localhost:18080` is accessible only from the machine running the container; the Render address is the public website.
+
+Authenticated desktop views use an 80% application scale so the first signed-in screen and its supporting panels fit comfortably on screen. The login screen remains at normal scale, and the responsive layout stays unchanged on smaller devices.
 
 To release a change, push it to `main`:
 
