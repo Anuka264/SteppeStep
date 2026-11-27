@@ -1,6 +1,6 @@
 # SteppeStep
 
-Mongolian-first English learning PWA for a structured A1→C2 learning journey.
+SteppeStep is a Mongolian-first English learning PWA for a structured A1 to C2 learning journey. It is deployed publicly at https://steppestep.onrender.com.
 
 ## DevOps workflow
 
@@ -8,6 +8,7 @@ This project includes two lightweight DevOps tools:
 
 - **GitHub Actions** (`.github/workflows/ci.yml`) runs `npm ci`, linting, the curriculum check, and a production build on every push and pull request. A failed check blocks an unsafe change from being merged.
 - **Docker + Nginx** (`Dockerfile`, `nginx.conf`) creates the same production image on every machine and serves the PWA with the correct React fallback routing.
+- **Render** builds the repository Dockerfile and serves the production image over HTTPS at `https://steppestep.onrender.com`. The service is connected to the `main` branch, so a new pushed commit can trigger a new deployment.
 
 Run the container locally:
 
@@ -25,6 +26,36 @@ docker build -t steppestep \
 ```
 
 Never put `ANTHROPIC_API_KEY` in the Docker image or frontend; keep it in Supabase Edge Function secrets.
+
+## Public deployment
+
+The production service is a Render Docker web service using the repository `Dockerfile`. Render supplies the two public Vite values as Docker build arguments:
+
+```text
+VITE_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
+VITE_SUPABASE_KEY=YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY
+```
+
+The public Supabase key is intended for browser use. It must not be replaced with a `service_role` or secret key. The private `ANTHROPIC_API_KEY` remains a Supabase Edge Function secret.
+
+For authentication in production, Supabase Authentication URL Configuration uses:
+
+```text
+Site URL: https://steppestep.onrender.com/
+Additional Redirect URL: https://steppestep.onrender.com/**
+```
+
+The local redirect `http://localhost:5173/**` may remain for local development. The local Docker smoke-test address `http://localhost:18080` is accessible only from the machine running the container; the Render address is the public website.
+
+To release a change, push it to `main`:
+
+```bash
+git add .
+git commit -m "Describe the change"
+git push origin main
+```
+
+Render then builds the Dockerfile and deploys the updated service. A deploy is complete when the service reports `Deploy succeeded` and the public URL returns the login page.
 
 ## Supabase persistence
 
@@ -56,6 +87,8 @@ npm run lint
 npm run check
 npm run build
 ```
+
+For the deployed smoke test, open the public URL and refresh these application areas through the interface: student home, profile, games, weekly exam, mistakes, AI tutor, and teacher dashboard. Verify that authentication, progress persistence, teacher sharing, weekly-exam history/unlocks, and AI tutor requests work after a fresh login.
 
 ---
 
