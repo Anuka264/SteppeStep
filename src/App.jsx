@@ -35,7 +35,8 @@ export default function App() {
   const [synced, setSynced] = useState(false);
   const sRef = useRef(s);
   const loadedUserId = useRef(null);
-  const cloudSync = useRef({ pending: null, running: false, waiters: [] });
+  const cloudSync = useRef({ pending: null, running: false, waiters: [], lastSavedAt: null });
+  const loadRequest = useRef(0);
   useEffect(() => { sRef.current = s; }, [s]);
 
   // every change to progress is stamped, so we can tell which copy is newer
@@ -52,7 +53,9 @@ export default function App() {
   // arriving after newer ones and overwriting them.
   const syncCloud = useCallback((uid, state, studentLinks, normalize = true) => {
     const queue = cloudSync.current;
-    queue.pending = { uid, state, studentLinks, normalize };
+    const savedAt = state?.savedAt || 0;
+    if (!queue.running && !queue.pending && queue.lastSavedAt === savedAt) return Promise.resolve();
+    if (!queue.pending || queue.pending.state?.savedAt !== savedAt) queue.pending = { uid, state, studentLinks, normalize };
     const done = new Promise((resolve, reject) => queue.waiters.push({ resolve, reject }));
     if (!queue.running) {
       queue.running = true;
@@ -68,6 +71,7 @@ export default function App() {
             // but must not make the student's progress look lost if a policy
             // or an older database temporarily rejects that secondary update.
             await cloud.pushState(current.uid, current.state, { normalize: false });
+            queue.lastSavedAt = current.state?.savedAt || 0;
             try {
               await cloud.syncSummaries(current.uid, current.state, current.studentLinks);
             } catch (error) {
@@ -110,6 +114,7 @@ export default function App() {
   useEffect(() => save(s), [s]);
 
   const loadAll = useCallback(async (session) => {
+    const requestId = ++loadRequest.current;
     if (!supabase) return;
     if (!session) {
       loadedUserId.current = null;
@@ -128,9 +133,12 @@ export default function App() {
         setS(empty);
       }
       const profile = await cloud.getProfile(session.user.id);
-      const l = profile ? await cloud.listLinks() : [];
+      const [l, remote] = await Promise.all([
+        profile ? cloud.listLinks() : Promise.resolve([]),
+        profile?.role === "student" ? cloud.pullState(session.user.id) : Promise.resolve(null),
+      ]);
+      if (requestId !== loadRequest.current) return;
       if (profile?.role === "student") {
-        const remote = await cloud.pullState(session.user.id);
         const hydrated = remote ? refreshDay({ ...fresh(), ...remote }) : fresh();
         sRef.current = hydrated;
         setS(hydrated);
@@ -140,6 +148,7 @@ export default function App() {
       setAuth({ ready: true, session, profile });
       setSynced(profile?.role === "student");
     } catch (e) {
+      if (requestId !== loadRequest.current) return;
       console.error(e);
       setAuth({ ready: true, session, profile: null });
     }
@@ -242,14 +251,14 @@ export default function App() {
     setView(next);
   };
 
-  if (supabase && !auth.ready) return <main className="app"><p className="muted">Түр хүлээнэ үү…</p></main>;
+  if (supabase && !auth.ready) return <main className="boot-screen"><div className="boot-card"><div className="boot-spinner" aria-hidden="true" /><h1>SteppeStep</h1><p>Түр хүлээнэ үү…</p></div></main>;
 
   // Authentication is the app entry gate. A logged-out visitor must not see
   // a previous student's dashboard or any teacher-only controls.
   if (supabase && (!auth.session || !auth.profile)) {
     return (
       <main className="app app-scale-80 auth-app">
-        <section className="content"><Suspense fallback={<div className="screen-loading">Түр хүлээнэ үү…</div>}><Account auth={auth} links={[]} state={s} front onBack={() => {}} onRefresh={refreshAuth} onChanged={refreshAuth} onSignOut={signOut} /></Suspense></section>
+        <section className="content"><Suspense fallback={<div className="screen-loading"><div className="boot-spinner" />Түр хүлээнэ үү…</div>}><Account auth={auth} links={[]} state={s} front onBack={() => {}} onRefresh={refreshAuth} onChanged={refreshAuth} onSignOut={signOut} /></Suspense></section>
       </main>
     );
   }
@@ -257,7 +266,7 @@ export default function App() {
   if (auth.profile?.role === "teacher") {
     return (
       <main className="app app-scale-80 teacher-app">
-        <section className="content"><Suspense fallback={<div className="screen-loading">Түр хүлээнэ үү…</div>}><Teacher auth={auth} links={links} onRefresh={refresh} onSignOut={signOut} /></Suspense></section>
+        <section className="content"><Suspense fallback={<div className="screen-loading"><div className="boot-spinner" />Түр хүлээнэ үү…</div>}><Teacher auth={auth} links={links} onRefresh={refresh} onSignOut={signOut} /></Suspense></section>
       </main>
     );
   }
@@ -274,7 +283,7 @@ export default function App() {
         onNavigate={navigate}
       />
       <section className="content">
-      <Suspense fallback={<div className="screen-loading">Түр хүлээнэ үү…</div>}>
+      <Suspense fallback={<div className="screen-loading"><div className="boot-spinner" />Түр хүлээнэ үү…</div>}>
       {view === "home" && (
         <Home
           s={s}
