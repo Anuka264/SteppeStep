@@ -48,6 +48,14 @@ export default function Profile({ state, authProfile, localProfile, cloudOn, onC
     return () => window.clearTimeout(task);
   }, [refreshLeaderboard]);
 
+  // Keep an open leaderboard current when another student earns XP. The
+  // opt-in itself remains stored server-side even while this student is away.
+  useEffect(() => {
+    if (!cloudOn) return undefined;
+    const timer = window.setInterval(refreshLeaderboard, 3000);
+    return () => window.clearInterval(timer);
+  }, [cloudOn, refreshLeaderboard]);
+
   // Migrate a preference that was previously stored only in this browser.
   // This is especially important for students who opted in before the shared
   // Supabase leaderboard was introduced.

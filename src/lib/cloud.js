@@ -131,9 +131,15 @@ export async function getProfile(uid) {
 export async function pushState(uid, state, { normalize = true } = {}) {
   const { error } = await supabase.from("progress").upsert({ student_id: uid, state, updated_at: new Date().toISOString() });
   if (error) throw error;
-  // Ranking is derived from the authoritative progress row. Older projects
-  // without the optional RPC can still use the normal progress backup.
-  syncLeaderboardProgress().catch((leaderboardError) => console.warn("Leaderboard sync unavailable", leaderboardError));
+  // Ranking is derived from the authoritative progress row. Wait for this
+  // small follow-up so a completed XP save is reflected before sync finishes.
+  try {
+    await syncLeaderboardProgress();
+  } catch (leaderboardError) {
+    // Older projects without the optional RPC still keep the normal progress
+    // backup; the leaderboard simply catches up on the next refresh.
+    console.warn("Leaderboard sync unavailable", leaderboardError);
+  }
   // Keep small, queryable copies in sync for reports and the future teacher view.
   // The JSON backup above remains authoritative, so an older database that has
   // not run the optional migration still works normally.
