@@ -305,7 +305,28 @@ export default function App() {
         <Account auth={auth} links={links} state={s} onBack={() => setView("home")} onRefresh={refresh} onChanged={refresh} onSignOut={signOut} />
       )}
       {view === "profile" && (
-        <Profile state={s} authProfile={auth.profile} localProfile={localProfile} cloudOn={!!supabase} onChange={setLocalProfile} onBack={() => setView("home")} onAccount={() => setView("account")} />
+        <Profile
+          state={s}
+          authProfile={auth.profile}
+          localProfile={localProfile}
+          cloudOn={!!supabase}
+          onChange={(next) => {
+            setLocalProfile(next);
+            // Keep the in-memory auth profile aligned with an opt-in change;
+            // otherwise returning to this page can rebuild the checkbox from
+            // the previous server snapshot before the next refresh completes.
+            setAuth((previous) => previous.profile ? {
+              ...previous,
+              profile: {
+                ...previous.profile,
+                leaderboard_opt_in: !!next.leaderboardOptIn,
+                leaderboard_avatar: next.avatar || previous.profile.leaderboard_avatar,
+              },
+            } : previous);
+          }}
+          onBack={() => setView("home")}
+          onAccount={() => setView("account")}
+        />
       )}
       {view === "unit" && (
         <Unit
