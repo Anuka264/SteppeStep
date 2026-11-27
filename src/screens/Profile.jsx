@@ -9,7 +9,11 @@ const LEVEL_LABELS = { A1: "Эхлэгч", A2: "Анхан дунд", B1: "Ду�
 const LEVEL_BADGES = { A1: "🌱", A2: "🌸", B1: "⚔️", B2: "🔥", C1: "⚡", C2: "👑" };
 
 export default function Profile({ state, authProfile, localProfile, cloudOn, onChange, onBack, onAccount }) {
-  const [draft, setDraft] = useState({ ...DEFAULT_PROFILE, ...localProfile, ...(authProfile ? { name: authProfile.name, leaderboardOptIn: !!authProfile.leaderboard_opt_in, avatar: authProfile.leaderboard_avatar || localProfile.avatar } : {}) });
+  // Preserve an opt-in made on the older local-only profile while the server
+  // preference catches up. Once either copy says opted in, the account should
+  // not unexpectedly appear opted out after navigating back here.
+  const initialOptIn = !!localProfile?.leaderboardOptIn || !!authProfile?.leaderboard_opt_in;
+  const [draft, setDraft] = useState({ ...DEFAULT_PROFILE, ...localProfile, ...(authProfile ? { name: authProfile.name, leaderboardOptIn: initialOptIn, avatar: authProfile.leaderboard_avatar || localProfile.avatar } : {}) });
   const [editing, setEditing] = useState(false);
   const [leaderboard, setLeaderboard] = useState([]);
   const [leaderboardError, setLeaderboardError] = useState("");
@@ -43,6 +47,21 @@ export default function Profile({ state, authProfile, localProfile, cloudOn, onC
     const task = window.setTimeout(() => { refreshLeaderboard(); }, 0);
     return () => window.clearTimeout(task);
   }, [refreshLeaderboard]);
+
+  // Migrate a preference that was previously stored only in this browser.
+  // This is especially important for students who opted in before the shared
+  // Supabase leaderboard was introduced.
+  useEffect(() => {
+    const serverOptIn = !!authProfile?.leaderboard_opt_in;
+    if (!cloudOn || !authProfile?.id || !initialOptIn || serverOptIn) return undefined;
+    const task = window.setTimeout(() => {
+      cloud.setLeaderboardOptIn(true, draft.avatar).catch((error) => {
+        console.error("Leaderboard preference migration failed", error);
+        setLeaderboardError("Leaderboard тохиргоог хадгалж чадсангүй.");
+      });
+    }, 0);
+    return () => window.clearTimeout(task);
+  }, [authProfile?.id, authProfile?.leaderboard_opt_in, cloudOn, draft.avatar, initialOptIn]);
 
   function update(next) {
     const value = { ...draft, ...next };
