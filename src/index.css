@@ -364,8 +364,11 @@ button:focus-visible, input:focus-visible { outline: 0; box-shadow: 0 0 0 3px co
 .teacher-header p { margin: 0; }
 .teacher-header .btn { width: auto; flex: none; }
 .teacher-layout { display: grid; grid-template-columns: minmax(250px, 310px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.teacher-layout > *, .teacher-controls, .teacher-controls > .card { min-width: 0; }
 .teacher-controls { display: grid; gap: 14px; position: sticky; top: 24px; }
 .teacher-controls .card { margin: 0; }
+.teacher-controls .row { flex-wrap: wrap; }
+.teacher-controls .row .btn { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 8px; }
 .teacher-students { min-width: 0; }
 .teacher-master-detail { display: grid; grid-template-columns: minmax(210px, 260px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .teacher-student-picker { position: sticky; top: 24px; margin: 0; padding: 14px; background: linear-gradient(145deg, #211b2a, #171820); border-color: rgba(237, 61, 155, .25); }
