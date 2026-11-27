@@ -87,17 +87,56 @@ function ProfileForm({ uid, onChanged }) {
 export function ProfileDetails({ profile, session, onRefresh, onSignOut }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(profile.name);
+  const [emailEditing, setEmailEditing] = useState(false);
+  const [nextEmail, setNextEmail] = useState(session.user.email || "");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function saveName(e) {
     e.preventDefault();
     setMsg("");
+    setErr("");
     try {
       await cloud.updateProfile(session.user.id, { name: name.trim() });
       setEditing(false);
       await onRefresh();
     } catch (x) {
-      setMsg(x.message);
+      setErr(x.message);
+    }
+  }
+
+  async function saveEmail(e) {
+    e.preventDefault();
+    setMsg("");
+    setErr("");
+    setBusy(true);
+    try {
+      await cloud.changeEmail(session.user.email, nextEmail, currentPassword);
+      setEmailEditing(false);
+      setCurrentPassword("");
+      setMsg("Шинэ имэйлээ баталгаажуулах холбоосыг шалгана уу.");
+      await onRefresh();
+    } catch (x) {
+      setErr(x.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteAccount() {
+    if (!window.confirm("Бүртгэл болон бүх ахицыг бүрмөсөн устгах уу? Энэ үйлдлийг буцаах боломжгүй.")) return;
+    setMsg("");
+    setErr("");
+    setBusy(true);
+    try {
+      await cloud.deleteAccount(session.user.email, currentPassword);
+      await onSignOut({ skipSync: true });
+    } catch (x) {
+      setErr(x.message);
+      setBusy(false);
     }
   }
 
@@ -110,8 +149,34 @@ export function ProfileDetails({ profile, session, onRefresh, onSignOut }) {
           <p className="muted">{session.user.email}</p>
           <div className="row gap">
             <button className="btn alt" onClick={() => setEditing(true)}>Нэр өөрчлөх</button>
+            <button className="btn alt" onClick={() => { setEmailEditing(true); setDeleteOpen(false); setMsg(""); setErr(""); }}>Имэйл солих</button>
             <button className="btn alt" onClick={onSignOut}>Гарах</button>
           </div>
+          {msg && <p className="okmsg">{msg}</p>}
+          {emailEditing && (
+            <form onSubmit={saveEmail} className="account-danger-panel">
+              <b>Имэйл хаяг солих</b>
+              <input className="input gap" type="email" value={nextEmail} onChange={(e) => setNextEmail(e.target.value)} required autoComplete="email" />
+              <input className="input gap" type="password" placeholder="Одоогийн нууц үг" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required autoComplete="current-password" />
+              <p className="muted">Шинэ хаягт баталгаажуулах холбоос очно.</p>
+              <div className="row gap">
+                <button className="btn" type="submit" disabled={busy}>{busy ? "…" : "Хадгалах"}</button>
+                <button className="btn alt" type="button" onClick={() => { setEmailEditing(false); setCurrentPassword(""); }}>Болих</button>
+              </div>
+            </form>
+          )}
+          <button className="btn danger" type="button" onClick={() => { setDeleteOpen(!deleteOpen); setEmailEditing(false); setMsg(""); setErr(""); }}>
+            Бүртгэл устгах
+          </button>
+          {deleteOpen && (
+            <div className="account-danger-panel">
+              <b>Бүртгэлийг бүрмөсөн устгах</b>
+              <p className="muted">Энэ нь ахиц, багшийн холбоос, шалгалтын түүхийг хамт устгана.</p>
+              <input className="input gap" type="password" placeholder="Одоогийн нууц үг" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required autoComplete="current-password" />
+              <button className="btn danger" type="button" disabled={busy || !currentPassword} onClick={deleteAccount}>{busy ? "…" : "Бүрмөсөн устгах"}</button>
+            </div>
+          )}
+          {err && <p className="err">{err}</p>}
         </>
       ) : (
         <form onSubmit={saveName}>
@@ -123,7 +188,7 @@ export function ProfileDetails({ profile, session, onRefresh, onSignOut }) {
             required 
             maxLength={60} 
           />
-          {msg && <p className="err">{msg}</p>}
+          {err && <p className="err">{err}</p>}
           <div className="row gap">
             <button className="btn" type="submit">Хадгалах</button>
             <button className="btn alt" type="button" onClick={() => setEditing(false)}>Болих</button>

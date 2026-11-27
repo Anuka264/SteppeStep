@@ -166,14 +166,15 @@ export default function App() {
     const { data } = await supabase.auth.getSession();
     await loadAll(data.session);
   };
-  const signOut = async () => {
+  const signOut = async (options = {}) => {
+    const skipSync = !!options?.skipSync;
     // Flush the newest local progress before ending the session. Otherwise a
     // quick logout can happen before the debounced cloud backup runs, making
     // completed lessons, daily tasks, and exam grades appear to disappear on
     // the next login (and leaving the teacher with an old summary).
     const currentSession = auth.session;
     const currentState = sRef.current;
-    if (synced && currentSession?.user?.id) {
+    if (!skipSync && synced && currentSession?.user?.id) {
       // The authoritative JSON backup and teacher summary are enough to
       // finish logout. Normalized reporting tables continue on the regular
       // sync path and do not block the login screen.
@@ -185,7 +186,13 @@ export default function App() {
         return;
       }
     }
-    await cloud.signOut();
+    // The auth session may already be invalidated after account deletion;
+    // clearing the client state must still complete in that case.
+    try {
+      await cloud.signOut();
+    } catch (error) {
+      console.error("Auth sign-out cleanup failed", error);
+    }
     const cleared = fresh();
     sRef.current = cleared;
     setS(cleared); // so the next person on this device never inherits this progress

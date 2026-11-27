@@ -49,6 +49,28 @@ export const signIn = async (email, password) => {
 };
 export const signOut = () => supabase.auth.signOut();
 
+// Sensitive account changes require the current password, even when the
+// browser still has a valid session (for example on a shared phone).
+export async function verifyPassword(email, password) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw new Error("Одоогийн нууц үг буруу байна");
+}
+
+export async function changeEmail(currentEmail, nextEmail, password) {
+  const email = nextEmail.trim().toLowerCase();
+  if (!email || !email.includes("@")) throw new Error("Шинэ имэйл хаягаа зөв оруулна уу");
+  if (email === String(currentEmail || "").trim().toLowerCase()) throw new Error("Шинэ имэйл одоогийнхоос өөр байх ёстой");
+  await verifyPassword(currentEmail, password);
+  const { error } = await supabase.auth.updateUser({ email });
+  if (error) throw error;
+}
+
+export async function deleteAccount(currentEmail, password) {
+  await verifyPassword(currentEmail, password);
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) throw error;
+}
+
 export async function createProfile(uid, name, role) {
   const { error } = await supabase.from("profiles").insert({ id: uid, role, name });
   if (error) throw error;
