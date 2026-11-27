@@ -34,11 +34,18 @@ export default function App() {
   const [links, setLinks] = useState([]);
   const [synced, setSynced] = useState(false);
   const sRef = useRef(s);
+  const loadedUserId = useRef(null);
   const cloudSync = useRef({ pending: null, running: false, waiters: [] });
   useEffect(() => { sRef.current = s; }, [s]);
 
   // every change to progress is stamped, so we can tell which copy is newer
-  const update = (v) => setS((p) => ({ ...(typeof v === "function" ? v(p) : v), savedAt: Date.now() }));
+  // Keep the ref in lockstep with React state as well.  Logout can happen
+  // immediately after an answer, before React has run the effect above.
+  const update = (v) => setS((p) => {
+    const next = { ...(typeof v === "function" ? v(p) : v), savedAt: Date.now() };
+    sRef.current = next;
+    return next;
+  });
 
   // Keep one ordered, latest-state sync queue. This updates teacher summaries
   // as soon as React commits progress while preventing older requests from
@@ -46,27 +53,37 @@ export default function App() {
   const syncCloud = useCallback((uid, state, studentLinks, normalize = true) => {
     const queue = cloudSync.current;
     queue.pending = { uid, state, studentLinks, normalize };
-    const done = new Promise((resolve) => queue.waiters.push(resolve));
+    const done = new Promise((resolve, reject) => queue.waiters.push({ resolve, reject }));
     if (!queue.running) {
       queue.running = true;
       void (async () => {
+        let lastError = null;
         while (queue.pending) {
           const current = queue.pending;
           queue.pending = null;
+          lastError = null;
           try {
-            await Promise.all([
-              // The JSON backup and teacher summary are the critical path.
-              // Normalized report rows are refreshed in the background.
-              cloud.pushState(current.uid, current.state, { normalize: false }),
-              cloud.syncSummaries(current.uid, current.state, current.studentLinks),
-            ]);
+            // The private JSON backup is the source of truth and must finish
+            // before logout. A summary update is useful for the teacher view,
+            // but must not make the student's progress look lost if a policy
+            // or an older database temporarily rejects that secondary update.
+            await cloud.pushState(current.uid, current.state, { normalize: false });
+            try {
+              await cloud.syncSummaries(current.uid, current.state, current.studentLinks);
+            } catch (error) {
+              console.error("Teacher summary sync failed", error);
+            }
             if (current.normalize) cloud.syncNormalizedState(current.uid, current.state).catch((error) => console.error("Report sync failed", error));
           } catch (error) {
+            lastError = error;
             console.error("Progress sync failed", error);
           }
         }
         queue.running = false;
-        queue.waiters.splice(0).forEach((resolve) => resolve());
+        queue.waiters.splice(0).forEach(({ resolve, reject }) => {
+          if (lastError) reject(lastError);
+          else resolve();
+        });
       })();
     }
     return done;
@@ -77,7 +94,10 @@ export default function App() {
   useEffect(() => {
     const refresh = () => setS((previous) => {
       const next = refreshDay(previous);
-      return next === previous ? previous : { ...next, savedAt: Date.now() };
+      if (next === previous) return previous;
+      const updated = { ...next, savedAt: Date.now() };
+      sRef.current = updated;
+      return updated;
     });
     const timer = setInterval(refresh, 60_000);
     window.addEventListener("visibilitychange", refresh);
@@ -92,18 +112,30 @@ export default function App() {
   const loadAll = useCallback(async (session) => {
     if (!supabase) return;
     if (!session) {
+      loadedUserId.current = null;
       setAuth({ ready: true, session: null, profile: null });
       setLinks([]);
       setSynced(false);
       return;
     }
     try {
+      // Local storage is device-scoped and has no reliable user identity.
+      // Start a new session empty, then hydrate it from the server so a
+      // phone/browser can never display another device's stale copy.
+      if (loadedUserId.current !== session.user.id) {
+        const empty = fresh();
+        sRef.current = empty;
+        setS(empty);
+      }
       const profile = await cloud.getProfile(session.user.id);
       const l = profile ? await cloud.listLinks() : [];
       if (profile?.role === "student") {
         const remote = await cloud.pullState(session.user.id);
-        if (remote && (remote.savedAt || 0) > (sRef.current.savedAt || 0)) setS(refreshDay({ ...fresh(), ...remote }));
+        const hydrated = remote ? refreshDay({ ...fresh(), ...remote }) : fresh();
+        sRef.current = hydrated;
+        setS(hydrated);
       }
+      loadedUserId.current = session.user.id;
       setLinks(l);
       setAuth({ ready: true, session, profile });
       setSynced(profile?.role === "student");
@@ -145,7 +177,13 @@ export default function App() {
       // The authoritative JSON backup and teacher summary are enough to
       // finish logout. Normalized reporting tables continue on the regular
       // sync path and do not block the login screen.
-      await syncCloud(currentSession.user.id, currentState, links, false);
+      try {
+        await syncCloud(currentSession.user.id, currentState, links, false);
+      } catch (error) {
+        console.error("Logout sync failed", error);
+        window.alert("Ахиц хадгалагдаж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.");
+        return;
+      }
     }
     await cloud.signOut();
     const cleared = fresh();
@@ -154,6 +192,7 @@ export default function App() {
     setAuth({ ready: true, session: null, profile: null });
     setLinks([]);
     setSynced(false);
+    loadedUserId.current = null;
     setView("home");
   };
 
