@@ -10,7 +10,18 @@ const label = (c) =>
 export function buildSummary(s, scopes) {
   const out = { updated: new Date().toISOString() };
   if (scopes.activity) {
-    out.activity = { streak: s.streak, xp: s.xp, goal: s.goal, today: s.todayCount, day: s.day, days: s.history || {} };
+    out.activity = {
+      streak: s.streak,
+      xp: s.xp,
+      goal: s.goal,
+      today: s.todayCount,
+      todayXp: s.todayXp || 0,
+      day: s.day,
+      days: s.history || {},
+      activeDays: Object.keys(s.activeDays || {}).length,
+      gamesPlayed: s.gamesPlayed || 0,
+      dailyTasks: s.dailyTasks || {},
+    };
   }
   if (scopes.scores) {
     out.scores = {
@@ -55,14 +66,93 @@ export async function getProfile(uid) {
 }
 
 // ---- progress backup (private to the student)
-export async function pushState(uid, state) {
+export async function pushState(uid, state, { normalize = true } = {}) {
   const { error } = await supabase.from("progress").upsert({ student_id: uid, state, updated_at: new Date().toISOString() });
   if (error) throw error;
+  // Keep small, queryable copies in sync for reports and the future teacher view.
+  // The JSON backup above remains authoritative, so an older database that has
+  // not run the optional migration still works normally.
+  if (normalize) await syncNormalizedState(uid, state);
 }
 export async function pullState(uid) {
   const { data, error } = await supabase.from("progress").select("state").eq("student_id", uid).maybeSingle();
   if (error) throw error;
   return data ? data.state : null;
+}
+
+let normalizedSyncUnavailable = false;
+
+function isMissingNormalizedTable(error) {
+  const code = error?.code || "";
+  const message = String(error?.message || "").toLowerCase();
+  return code === "42P01" || code === "PGRST205" || message.includes("does not exist") || message.includes("could not find the table");
+}
+
+async function syncTable(table, key, uid, rows) {
+  const { data: existing, error: readError } = await supabase.from(table).select(key).eq("student_id", uid);
+  if (readError) throw readError;
+
+  const keep = new Set(rows.map((row) => row[key]));
+  const stale = (existing || []).map((row) => row[key]).filter((value) => !keep.has(value));
+  if (stale.length) {
+    const { error } = await supabase.from(table).delete().eq("student_id", uid).in(key, stale);
+    if (error) throw error;
+  }
+  if (rows.length) {
+    const { error } = await supabase.from(table).upsert(rows, { onConflict: `student_id,${key}` });
+    if (error) throw error;
+  }
+}
+
+// These tables deliberately mirror the private local state instead of becoming
+// a second source of truth. They are useful for SQL reports and teacher views.
+export async function syncNormalizedState(uid, state) {
+  if (normalizedSyncUnavailable) return;
+  const now = new Date().toISOString();
+  const today = now.slice(0, 10);
+
+  const mistakes = Object.entries(state.mistakes || {}).map(([question_key, item]) => ({
+    student_id: uid,
+    question_key,
+    box: item.box || 1,
+    due: item.due || today,
+    wrong_count: item.wrongCount || 1,
+    last_wrong: item.lastWrong || null,
+    skill: item.skill || null,
+    topic: item.topic || null,
+    level: item.level || null,
+    updated_at: now,
+  }));
+  const flashcards = Object.entries(state.flashcards || {}).map(([concept_id, item]) => ({
+    student_id: uid,
+    concept_id,
+    strength: item.strength || 0,
+    due: item.due || today,
+    seen: item.seen || 0,
+    updated_at: now,
+  }));
+  const exams = (state.exams || []).map((item, index) => ({
+    student_id: uid,
+    exam_key: item.id || `${item.date || today}-${index}-${item.score || 0}-${item.total || 1}`,
+    exam_date: item.date || today,
+    milestone: Number(item.milestone) || null,
+    score: Math.max(0, Number(item.score) || 0),
+    total: Math.max(1, Number(item.total) || 1),
+    topics: Array.isArray(item.topics) ? item.topics : [],
+  }));
+
+  try {
+    await syncTable("mistake_items", "question_key", uid, mistakes);
+    await syncTable("flashcard_progress", "concept_id", uid, flashcards);
+    await syncTable("exam_results", "exam_key", uid, exams);
+  } catch (error) {
+    if (isMissingNormalizedTable(error)) {
+      normalizedSyncUnavailable = true;
+      console.warn("Supabase progress tables are not installed yet; JSON backup is still active.");
+      return;
+    }
+    throw error;
+  }
 }
 
 // ---- teacher links
@@ -76,11 +166,13 @@ export async function listLinks() {
 }
 
 export async function syncSummaries(uid, state, links) {
-  await Promise.all(
+  const results = await Promise.all(
     links.filter((l) => l.student_id === uid).map((l) =>
       supabase.from("links").update({ summary: buildSummary(state, l.scopes) }).eq("id", l.id)
     )
   );
+  const failed = results.find((result) => result.error);
+  if (failed?.error) throw failed.error;
 }
 
 export async function updateScopes(id, scopes, state) {

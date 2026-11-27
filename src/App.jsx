@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { fresh, load, save, recordExam, recordGame } from "./lib/store";
+import { fresh, isWeeklyExamDue, load, nextExamMilestone, refreshDay, save, recordExam, recordGame, completeGame } from "./lib/store";
 import { UNITS } from "./lib/concepts";
 import { buildFree, buildMixed, buildReview, buildRound, sessionLen } from "./lib/session";
 import { supabase } from "./lib/supabase";
@@ -28,16 +28,64 @@ export default function App() {
   const [view, setView] = useState("home");
   const [menuOpen, setMenuOpen] = useState(true);
   const [ui, setUi] = useState(0); // selected unit index
-  const [run, setRun] = useState({ items: [], unitId: null, round: 0 });
+  const [run, setRun] = useState({ items: [], unitId: null, round: 0, returnView: null });
   const [examItems, setExamItems] = useState([]);
   const [auth, setAuth] = useState({ ready: !supabase, session: null, profile: null });
   const [links, setLinks] = useState([]);
   const [synced, setSynced] = useState(false);
   const sRef = useRef(s);
+  const cloudSync = useRef({ pending: null, running: false, waiters: [] });
   useEffect(() => { sRef.current = s; }, [s]);
 
   // every change to progress is stamped, so we can tell which copy is newer
   const update = (v) => setS((p) => ({ ...(typeof v === "function" ? v(p) : v), savedAt: Date.now() }));
+
+  // Keep one ordered, latest-state sync queue. This updates teacher summaries
+  // as soon as React commits progress while preventing older requests from
+  // arriving after newer ones and overwriting them.
+  const syncCloud = useCallback((uid, state, studentLinks, normalize = true) => {
+    const queue = cloudSync.current;
+    queue.pending = { uid, state, studentLinks, normalize };
+    const done = new Promise((resolve) => queue.waiters.push(resolve));
+    if (!queue.running) {
+      queue.running = true;
+      void (async () => {
+        while (queue.pending) {
+          const current = queue.pending;
+          queue.pending = null;
+          try {
+            await Promise.all([
+              // The JSON backup and teacher summary are the critical path.
+              // Normalized report rows are refreshed in the background.
+              cloud.pushState(current.uid, current.state, { normalize: false }),
+              cloud.syncSummaries(current.uid, current.state, current.studentLinks),
+            ]);
+            if (current.normalize) cloud.syncNormalizedState(current.uid, current.state).catch((error) => console.error("Report sync failed", error));
+          } catch (error) {
+            console.error("Progress sync failed", error);
+          }
+        }
+        queue.running = false;
+        queue.waiters.splice(0).forEach((resolve) => resolve());
+      })();
+    }
+    return done;
+  }, []);
+
+  // Recalculate missed goal days after midnight even if the learner leaves
+  // the app open. This keeps the visible streak honest without an exercise.
+  useEffect(() => {
+    const refresh = () => setS((previous) => {
+      const next = refreshDay(previous);
+      return next === previous ? previous : { ...next, savedAt: Date.now() };
+    });
+    const timer = setInterval(refresh, 60_000);
+    window.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
 
   useEffect(() => save(s), [s]);
 
@@ -54,7 +102,7 @@ export default function App() {
       const l = profile ? await cloud.listLinks() : [];
       if (profile?.role === "student") {
         const remote = await cloud.pullState(session.user.id);
-        if (remote && (remote.savedAt || 0) > (sRef.current.savedAt || 0)) setS({ ...fresh(), ...remote });
+        if (remote && (remote.savedAt || 0) > (sRef.current.savedAt || 0)) setS(refreshDay({ ...fresh(), ...remote }));
       }
       setLinks(l);
       setAuth({ ready: true, session, profile });
@@ -77,24 +125,41 @@ export default function App() {
   // Back up progress and refresh what each teacher is allowed to see
   useEffect(() => {
     if (!synced || !auth.session) return;
-    const uid = auth.session.user.id;
-    const t = setTimeout(() => {
-      cloud.pushState(uid, s).catch(console.error);
-      cloud.syncSummaries(uid, s, links).catch(console.error);
-    }, 2500);
-    return () => clearTimeout(t);
-  }, [s, links, synced, auth.session]);
+    syncCloud(auth.session.user.id, s, links);
+  }, [s, links, synced, auth.session, syncCloud]);
 
   const refresh = () => loadAll(auth.session);
+  const refreshAuth = async () => {
+    if (!supabase) return;
+    const { data } = await supabase.auth.getSession();
+    await loadAll(data.session);
+  };
   const signOut = async () => {
+    // Flush the newest local progress before ending the session. Otherwise a
+    // quick logout can happen before the debounced cloud backup runs, making
+    // completed lessons, daily tasks, and exam grades appear to disappear on
+    // the next login (and leaving the teacher with an old summary).
+    const currentSession = auth.session;
+    const currentState = sRef.current;
+    if (synced && currentSession?.user?.id) {
+      // The authoritative JSON backup and teacher summary are enough to
+      // finish logout. Normalized reporting tables continue on the regular
+      // sync path and do not block the login screen.
+      await syncCloud(currentSession.user.id, currentState, links, false);
+    }
     await cloud.signOut();
-    setS(fresh()); // so the next person on this device never inherits this progress
+    const cleared = fresh();
+    sRef.current = cleared;
+    setS(cleared); // so the next person on this device never inherits this progress
+    setAuth({ ready: true, session: null, profile: null });
+    setLinks([]);
+    setSynced(false);
     setView("home");
   };
 
   const unit = UNITS[ui];
-  const go = (items, unitId = null, round = 0) => {
-    setRun({ items, unitId, round });
+  const go = (items, unitId = null, round = 0, returnView = null) => {
+    setRun({ items, unitId, round, returnView });
     setView("session");
   };
   const finishLearn = () => {
@@ -111,23 +176,37 @@ export default function App() {
         return { ...p, rounds: { ...(p.rounds || {}), [id]: mine }, passed: all ? { ...p.passed, [id]: true } : p.passed };
       });
     }
-    setView(run.unitId ? "unit" : "home");
+    setView(run.returnView || (run.unitId ? "unit" : "home"));
   };
   const startExam = () => {
+    if (!isWeeklyExamDue(s)) return;
     setExamItems(buildWeeklyExam(s));
+  };
+  const openExam = () => {
+    setExamItems([]);
     setView("exam");
   };
   const finishExam = (score, total, items) => {
     const topics = [...new Set(items.map((item) => item.topic).filter(Boolean))];
-    update((previous) => recordExam(previous, { score, total, topics }));
+    update((previous) => recordExam(previous, { score, total, topics, milestone: nextExamMilestone(previous) }));
     setView("home");
   };
   const navigate = (next) => {
-    if (next === "exam") return startExam();
+    if (next === "exam") return openExam();
     setView(next);
   };
 
   if (supabase && !auth.ready) return <main className="app"><p className="muted">Түр хүлээнэ үү…</p></main>;
+
+  // Authentication is the app entry gate. A logged-out visitor must not see
+  // a previous student's dashboard or any teacher-only controls.
+  if (supabase && (!auth.session || !auth.profile)) {
+    return (
+      <main className="app auth-app">
+        <section className="content"><Suspense fallback={<div className="screen-loading">Түр хүлээнэ үү…</div>}><Account auth={auth} links={[]} state={s} front onBack={() => {}} onRefresh={refreshAuth} onChanged={refreshAuth} onSignOut={signOut} /></Suspense></section>
+      </main>
+    );
+  }
 
   if (auth.profile?.role === "teacher") {
     return (
@@ -164,7 +243,7 @@ export default function App() {
           onRestDays={(days) => update({ ...s, restDays: days })}
           onFlashcards={() => setView("flashcards")}
           onGames={() => setView("games")}
-          onExam={startExam}
+          onExam={openExam}
         />
       )}
       {view === "account" && (
@@ -192,15 +271,15 @@ export default function App() {
           items={run.items}
           passMode={run.round > 0}
           onChange={update}
-          onExit={() => setView(run.unitId ? "unit" : "home")}
+          onExit={() => setView(run.returnView || (run.unitId ? "unit" : "home"))}
           onDone={done}
         />
       )}
-      {view === "mistakes" && <Mistakes s={s} onBack={() => setView("home")} onReview={() => go(buildReview(s))} />}
+      {view === "mistakes" && <Mistakes s={s} onBack={() => setView("home")} onReview={(keys) => go(buildReview(s, 8, keys), null, 0, "mistakes")} />}
       {view === "flashcards" && <Flashcards s={s} onChange={update} onBack={() => setView("home")} />}
-      {view === "games" && <Games s={s} onScore={(ok) => update((previous) => recordGame(previous, ok))} onBack={() => setView("home")} />}
-      {view === "tutor" && <Tutor onBack={() => setView("home")} />}
-      {view === "exam" && <Exam state={s} items={examItems} onChange={update} onBack={() => setView("home")} onFinish={finishExam} />}
+      {view === "games" && <Games s={s} onScore={(ok) => update((previous) => recordGame(previous, ok))} onComplete={() => update((previous) => completeGame(previous))} onBack={() => setView("home")} />}
+      {view === "tutor" && <Tutor state={s} onChange={update} onBack={() => setView("home")} />}
+      {view === "exam" && <Exam state={s} items={examItems} onChange={update} onBack={() => setView("home")} onStart={startExam} onFinish={finishExam} />}
       </Suspense>
       </section>
     </main>

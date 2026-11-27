@@ -24,7 +24,7 @@ export default function Sidebar({ open, view, profile, learned, onToggle, onNavi
       </div>
       <nav className="side-nav" aria-label="Үндсэн цэс">
         {items.map((item) => {
-          const disabled = (item.id === "flashcards" || item.id === "games" || item.id === "exam") && !learned;
+          const disabled = (item.id === "flashcards" || item.id === "games") && !learned;
           const active = item.id === "home" ? view === "home" : view === item.id;
           return <button key={item.id} className={"side-link" + (active ? " active" : "")} disabled={disabled} onClick={() => onNavigate(item.id)}><span>{item.icon}</span><b>{item.label}</b></button>;
         })}

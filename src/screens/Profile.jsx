@@ -1,8 +1,11 @@
 import { useRef, useState } from "react";
 import { DEFAULT_PROFILE, saveLocalProfile } from "../lib/profile";
+import { UNITS } from "../lib/concepts";
 
 const progress = (value, target) => Math.min(100, Math.round((value / target) * 100));
 const AVATARS = ["🌱", "🦊", "🐼", "🐯", "🐸", "🐰", "🦄", "🐙", "🚀", "🧙"];
+const LEVEL_LABELS = { A1: "Эхлэгч", A2: "Анхан дунд", B1: "Дунд", B2: "Дундаас дээш", C1: "Ахисан", C2: "Мэргэжлийн" };
+const LEVEL_BADGES = { A1: "🌱", A2: "🌸", B1: "⚔️", B2: "🔥", C1: "⚡", C2: "👑" };
 
 export default function Profile({ state, authProfile, localProfile, cloudOn, onChange, onBack, onAccount }) {
   const [draft, setDraft] = useState({ ...DEFAULT_PROFILE, ...localProfile, ...(authProfile ? { name: authProfile.name } : {}) });
@@ -11,6 +14,9 @@ export default function Profile({ state, authProfile, localProfile, cloudOn, onC
   const completed = Object.keys(state.passed || {}).length;
   const learned = Object.keys(state.learned || {}).length;
   const games = state.gamesPlayed || 0;
+  const firstIncomplete = UNITS.findIndex((unit) => !state.passed?.[unit.id]);
+  const currentIndex = firstIncomplete >= 0 ? firstIncomplete : Math.max(0, UNITS.length - 1);
+  const currentLevel = UNITS[currentIndex]?.level || "A1";
   const achievements = [
     { icon: "🌱", title: "Анхны алхам", desc: "Эхний хичээлээ дуусга", value: completed, target: 1, color: "green" },
     { icon: "🔥", title: "Тууштай сурагч", desc: "7 өдрийн streak", value: state.streak, target: 7, color: "orange" },
@@ -54,7 +60,7 @@ export default function Profile({ state, authProfile, localProfile, cloudOn, onC
       <main>
         <section className="profile-hero">
           <div className="profile-cover"><div className="manga-cover-art" aria-hidden="true"><span>🌸</span><b>GO!</b><span>⚡</span></div></div>
-          <div className="profile-identity"><button className={"avatar-large" + (draft.photo ? " has-photo" : "")} onClick={() => photoRef.current?.click()} aria-label="Зураг солих">{draft.photo ? <img src={draft.photo} alt="" /> : draft.avatar || "🌱"}</button><div className="identity-copy"><h2>{draft.name}</h2><p>{draft.bio}</p><span className="profile-level">⛰️ A1 · Эхлэгч</span></div><button className="btn alt profile-edit-btn" onClick={() => setEditing((value) => !value)}>{editing ? "Болих" : "Засах"}</button></div>
+          <div className="profile-identity"><button className={"avatar-large" + (draft.photo ? " has-photo" : "")} onClick={() => photoRef.current?.click()} aria-label="Зураг солих">{draft.photo ? <img src={draft.photo} alt="" /> : draft.avatar || "🌱"}</button><div className="identity-copy"><h2>{draft.name}</h2><p>{draft.bio}</p><span className={"profile-level level-badge level-" + currentLevel.toLowerCase()}>{LEVEL_BADGES[currentLevel]} {currentLevel} · {LEVEL_LABELS[currentLevel]}</span></div><button className="btn alt profile-edit-btn" onClick={() => setEditing((value) => !value)}>{editing ? "Болих" : "Засах"}</button></div>
           <input ref={photoRef} hidden type="file" accept="image/*" onChange={choosePhoto} />
           {editing && <div className="profile-edit-form"><label>Нэр<input className="input" value={draft.name} maxLength={40} onChange={(e) => update({ name: e.target.value })} /></label><label>Танилцуулга<input className="input" value={draft.bio} maxLength={80} onChange={(e) => update({ bio: e.target.value })} /></label><div className="avatar-picker"><b>Avatar style</b><small className="muted">Өөрийн дүрээ сонгоно уу.</small><div className="avatar-options">{AVATARS.map((avatar) => <button type="button" className={"avatar-option" + (!draft.photo && draft.avatar === avatar ? " selected" : "")} key={avatar} onClick={() => update({ avatar, photo: "" })}>{avatar}</button>)}</div></div><button type="button" className="btn" onClick={() => photoRef.current?.click()}>📷 Өөрийн зураг сонгох</button><small className="muted">Зураг энэ төхөөрөмж дээр хадгалагдана.</small></div>}
         </section>

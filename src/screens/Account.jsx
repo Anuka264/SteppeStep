@@ -3,7 +3,7 @@ import * as cloud from "../lib/cloud";
 
 const SCOPES = [
   ["activity", "Идэвх", "Streak, XP, өдөр бүрийн дасгалын тоо"],
-  ["scores", "Явц", "Давсан хичээлүүд, чадварын түвшин"],
+  ["scores", "Явц ба шалгалт", "Давсан хичээлүүд, чадварын түвшин, 7 хоногийн шалгалтын дүн"],
   ["weak", "Алдаатай хэсгүүд", "Алдсан үг, дүрмийн жагсаалт"],
 ];
 
@@ -200,14 +200,15 @@ function Share({ uid, links, state, onRefresh }) {
   );
 }
 
-export default function Account({ auth, links, state, onBack, onRefresh, onChanged, onSignOut }) {
+export default function Account({ auth, links, state, onBack, onRefresh, onChanged, onSignOut, front = false }) {
   const { session, profile } = auth;
   return (
-    <>
-      <div className="top">
-        <button className="back" onClick={onBack} aria-label="Буцах">←</button>
-        <h1>Миний бүртгэл</h1>
+    <div className={front ? "auth-shell" : ""}>
+      <div className="top auth-top">
+        {!front && <button className="back" onClick={onBack} aria-label="Буцах">←</button>}
+        <div><span className="muted top-kicker">{front ? "ӨӨРИЙН СУРАЛЦАХ АЯЛАЛ" : "STEPPESTEP"}</span><h1>{front ? "Нэвтрэх" : "Миний бүртгэл"}</h1></div>
       </div>
+      {front && <div className="auth-welcome"><span>🌸</span><div><h2>SteppeStep</h2><p className="muted">Сурагч эсвэл багшийн бүртгэлээр үргэлжлүүлээрэй.</p></div></div>}
       {!session && <AuthForm onChanged={onChanged} />}
       {session && !profile && <ProfileForm uid={session.user.id} onChanged={onChanged} />}
       {session && profile && (
@@ -216,6 +217,6 @@ export default function Account({ auth, links, state, onBack, onRefresh, onChang
           {profile.role === "student" && <Share uid={session.user.id} links={links} state={state} onRefresh={onRefresh} />}
         </>
       )}
-    </>
+    </div>
   );
 }

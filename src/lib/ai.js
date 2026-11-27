@@ -15,7 +15,14 @@ export async function askTutor({ message, history = [], level = "A1" }) {
     body: { message, history: history.slice(-8), level },
   });
   if (error?.context?.status === 429) return { reply: "Өнөөдрийн AI багшийн 5 асуултын хязгаарт хүрлээ. Маргааш дахин ярилцъя! 🌙", mode: "limited", limitReached: true };
-  if (error) return { reply: "AI серверт холбогдоход асуудал гарлаа. Supabase Function logs-ийг шалгаад дахин оролдоно уу.", mode: "error" };
+  if (error) {
+    const status = error.context?.status;
+    console.error("[tutor] Edge Function request failed", { status, name: error.name, message: error.message });
+    if (status === 401 || status === 403) return { reply: "AI багшийг ашиглахын тулд сурагчийн бүртгэлээр нэвтэрнэ үү.", mode: "error" };
+    if (status === 404) return { reply: "AI багшийн сервер хараахан идэвхжээгүй байна. Дараа дахин оролдоно уу.", mode: "error" };
+    if (status >= 500) return { reply: "AI багшийн серверт тохиргооны асуудал гарлаа. Дахин оролдоно уу.", mode: "error" };
+    return { reply: "Сервертэй холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.", mode: "error" };
+  }
   if (!data?.reply) return { reply: "AI сервер хоосон хариу өглөө. Дахин оролдоно уу.", mode: "error" };
-  return { reply: data.reply, mode: "ai" };
+  return { reply: data.reply, mode: "ai", used: data.used };
 }

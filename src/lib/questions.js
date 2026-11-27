@@ -18,6 +18,18 @@ export const SKILL = {
 export const KIND_DIFF = { Lcase: 1, Llisten: 1, Lword: 2, Lfirst: 2, Wen2mn: 1, Wmn2en: 2, Wlisten: 1, Wlmn: 2, Wspell: 2, Wmissing: 2, Wtype: 3, Smn: 2, Sen: 2, Slisten: 2, Sdict: 3, Sorder: 3, Stype: 3, Sfix: 3, Sgap: 2, Sgapt: 3, Gfill: 2 };
 export const SKILL_MN = { alphabet: "Цагаан толгой", vocab: "Үгсийн сан", reading: "Унших", grammar: "Дүрэм", listening: "Сонсгол", writing: "Бичих" };
 
+// Mongolian "Тэр" does not reveal whether the subject is male or female.
+// Accept both English pronouns when the source sentence uses He/She and the
+// translation is intentionally gender-neutral.
+const sentenceAnswers = (c) => {
+  const answers = [c.en];
+  if (/^Тэр(?:\s|$)/.test(String(c.mn || "").trim()) && /\b(He|She)\b/.test(c.en)) {
+    const other = /\bHe\b/.test(c.en) ? "She" : "He";
+    answers.push(c.en.replace(/\b(He|She)\b/, other));
+  }
+  return answers;
+};
+
 // Builds one question about concept c. `pool` = everything the student has been
 // taught so far. Wrong answers come ONLY from the pool, so a question can never
 // contain something that has not been taught yet.
@@ -124,11 +136,11 @@ export function makeQ(kind, c, pool) {
       break;
     case "Sorder":
       // WRITING: build the sentence from word tiles
-      if (c.type === "sent" && c.words?.length) q = { type: "order", q: c.mn, a: c.words.join(" "), words: c.words, ask: "Англиар өгүүлбэр байгуул" };
+      if (c.type === "sent" && c.words?.length) q = { type: "order", q: c.mn, a: c.words.join(" "), answers: sentenceAnswers(c), words: c.words, ask: "Англиар өгүүлбэр байгуул" };
       break;
     case "Stype":
       // WRITING: translate the whole sentence by typing it
-      if (c.type === "sent" && typeable(c.en)) q = { type: "type", q: c.mn, a: c.en, ask: "Англиар бүтэн өгүүлбэрээр бич" };
+      if (c.type === "sent" && typeable(c.en)) q = { type: "type", q: c.mn, a: c.en, answers: sentenceAnswers(c), ask: "Англиар бүтэн өгүүлбэрээр бич" };
       break;
     case "Smn": {
       const o = opts(S, (x) => x.mn, c.mn);
@@ -157,7 +169,7 @@ export function makeQ(kind, c, pool) {
       const others = ["am", "is", "are"].filter((x) => x !== m[1].toLowerCase());
       const pick = others[Math.floor(Math.random() * others.length)];
       const wrong = c.en.replace(m[0], m[0][0] === m[0][0].toUpperCase() ? pick[0].toUpperCase() + pick.slice(1) : pick);
-      q = { type: "type", q: wrong, hint: c.mn, a: c.en, ask: "Алдааг засаад зөв өгүүлбэрийг бич" };
+      q = { type: "type", q: wrong, hint: c.mn, a: c.en, answers: sentenceAnswers(c), ask: "Алдааг засаад зөв өгүүлбэрийг бич" };
       break;
     }
     case "Sgap": {

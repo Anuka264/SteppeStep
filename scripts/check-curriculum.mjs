@@ -12,7 +12,7 @@ const bad = (msg) => { problems++; console.log("  ✗ " + msg); };
 for (const [i, u] of UNITS.entries()) {
   let w = 0, s = 0;
   const list = [];
-  if (!/^A[12]$|^B[12]$|^C1$/.test(u.level || "")) bad(`lesson "${u.title}" has no valid CEFR level`);
+  if (!/^A[12]$|^B[12]$|^C[12]$/.test(u.level || "")) bad(`lesson "${u.title}" has no valid CEFR level`);
   if (!u.topic) bad(`lesson "${u.title}" has no topic tag`);
   if (!Array.isArray(u.grammarPoints)) bad(`lesson "${u.title}" must define grammarPoints as an array`);
   else if (u.grammarPoints.some((tag) => typeof tag !== "string" || !tag.trim())) bad(`lesson "${u.title}" has an empty grammar point tag`);

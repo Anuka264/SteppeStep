@@ -6,7 +6,22 @@ import { supabase } from "../lib/supabase";
 const START = { role: "assistant", content: "Сайн уу! Би чиний AI англи хэлний багш. Богино англи өгүүлбэр бичээд эсвэл ярьж эхлээрэй. 😊" };
 const QUICK = ["Hello! My name is Bat.", "What is your favourite food?", "I am happy today."];
 const DAILY_LIMIT = 5;
-const usageKey = "steppestep.ai.usage";
+const conversationKey = "steppestep.ai.conversation.v1";
+const usageKey = "steppestep.ai.usage.v2";
+const normalizeMessages = (value) => {
+  const saved = Array.isArray(value)
+    ? value.filter((message) => message && (message.role === "user" || message.role === "assistant") && typeof message.content === "string")
+    : [];
+  return saved.length ? saved : [START];
+};
+const readConversation = (state) => {
+  if (state && Array.isArray(state.tutorMessages)) return normalizeMessages(state.tutorMessages);
+  try {
+    return normalizeMessages(JSON.parse(localStorage.getItem(conversationKey) || "[]"));
+  } catch {
+    return [START];
+  }
+};
 const readUsage = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(usageKey) || "{}");
@@ -18,8 +33,8 @@ const readUsage = () => {
 };
 const saveUsage = (count) => localStorage.setItem(usageKey, JSON.stringify({ day: new Date().toLocaleDateString("en-CA"), count }));
 
-export default function Tutor({ onBack }) {
-  const [messages, setMessages] = useState([START]);
+export default function Tutor({ state, onChange, onBack }) {
+  const [messages, setMessages] = useState(() => readConversation(state));
   const [input, setInput] = useState("");
   const [mode, setMode] = useState("chat");
   const [busy, setBusy] = useState(false);
@@ -28,29 +43,45 @@ export default function Tutor({ onBack }) {
   const [used, setUsed] = useState(readUsage);
   const recognitionRef = useRef(null);
 
+  function saveConversation(next) {
+    const safe = normalizeMessages(next);
+    setMessages(safe);
+    if (onChange) onChange((previous) => ({ ...previous, tutorMessages: safe }));
+    else localStorage.setItem(conversationKey, JSON.stringify(safe));
+  }
+
+  function clearConversation() {
+    if (!window.confirm("Энэ AI багшийн яриаг устгах уу?")) return;
+    saveConversation([START]);
+    setInput("");
+  }
+
   async function send(value = input) {
     const text = value.trim();
     if (!text || busy) return;
     if (supabase && used >= DAILY_LIMIT) {
       setAiMode("limited");
-      setMessages((current) => [...current, { role: "assistant", content: "Өнөөдрийн AI багшийн 5 асуултын хязгаарт хүрлээ. Маргааш дахин ярилцъя! 🌙" }]);
+      saveConversation([...messages, { role: "assistant", content: "Өнөөдрийн AI багшийн 5 асуултын хязгаарт хүрлээ. Маргааш дахин ярилцъя! 🌙" }]);
       return;
     }
-    if (supabase) {
-      const nextCount = used + 1;
-      setUsed(nextCount);
-      saveUsage(nextCount);
-    }
     const next = [...messages, { role: "user", content: text }];
-    setMessages(next);
+    saveConversation(next);
     setInput("");
     setBusy(true);
     try {
       const result = await askTutor({ message: text, history: next, level: "A1" });
       setAiMode(result.mode);
-      setMessages((current) => [...current, { role: "assistant", content: result.reply }]);
+      if (result.mode === "ai") {
+        const nextCount = Number.isInteger(result.used) ? result.used : used + 1;
+        setUsed(nextCount);
+        saveUsage(nextCount);
+      } else if (result.mode === "limited") {
+        setUsed(DAILY_LIMIT);
+        saveUsage(DAILY_LIMIT);
+      }
+      saveConversation([...next, { role: "assistant", content: result.reply }]);
     } catch {
-      setMessages((current) => [...current, { role: "assistant", content: "Уучлаарай, одоохондоо хариу өгөхөд асуудал гарлаа. Дахин оролдоно уу." }]);
+      saveConversation([...next, { role: "assistant", content: "Уучлаарай, одоохондоо хариу өгөхөд асуудал гарлаа. Дахин оролдоно уу." }]);
     } finally {
       setBusy(false);
     }
@@ -63,7 +94,7 @@ export default function Tutor({ onBack }) {
     }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setMessages((current) => [...current, { role: "assistant", content: "Энэ браузер яриа танихыг дэмжихгүй байна. Chrome дээр дахин оролдоорой." }]);
+      saveConversation([...messages, { role: "assistant", content: "Энэ браузер яриа танихыг дэмжихгүй байна. Chrome дээр дахин оролдоорой." }]);
       return;
     }
     const recognition = new SpeechRecognition();
@@ -83,7 +114,7 @@ export default function Tutor({ onBack }) {
 
   return (
     <>
-      <div className="top tutor-top"><button className="back" onClick={onBack} aria-label="Буцах">←</button><div><h1>🤖 AI багш</h1><small className="muted">Ярьж, бичиж, алдаагаа засуулаарай</small></div><span className={"ai-status " + aiMode}>{aiMode === "ai" ? "AI" : aiMode === "limited" ? "LIMIT" : aiMode === "error" ? "ERROR" : "DEMO"}</span>{supabase && <small className="ai-budget">{used}/{DAILY_LIMIT} өнөөдөр</small>}</div>
+      <div className="top tutor-top"><button className="back" onClick={onBack} aria-label="Буцах">←</button><div><h1>🤖 AI багш</h1><small className="muted">Ярьж, бичиж, алдаагаа засуулаарай</small></div><button className="tutor-clear" onClick={clearConversation} disabled={busy}>🗑️ Устгах</button><span className={"ai-status " + aiMode}>{aiMode === "ai" ? "AI" : aiMode === "limited" ? "LIMIT" : aiMode === "error" ? "ERROR" : "DEMO"}</span>{supabase && <small className="ai-budget">{used}/{DAILY_LIMIT} өнөөдөр</small>}</div>
       <div className="tutor-switch"><button className={mode === "chat" ? "on" : ""} onClick={() => setMode("chat")}>💬 Чат</button><button className={mode === "speak" ? "on" : ""} onClick={() => setMode("speak")}>🎙️ Ярих</button></div>
       <div className="tutor-card">
         <div className="chat-list">

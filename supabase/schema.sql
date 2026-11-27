@@ -15,6 +15,44 @@ create table public.progress (
   updated_at timestamptz not null default now()
 );
 
+-- Queryable copies of the learning state. The progress JSON remains the
+-- recovery backup; these tables make reports and teacher views efficient.
+create table public.mistake_items (
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  question_key text not null,
+  box smallint not null default 1 check (box between 1 and 5),
+  due date not null,
+  wrong_count integer not null default 1 check (wrong_count >= 1),
+  last_wrong date,
+  skill text,
+  topic text,
+  level text,
+  updated_at timestamptz not null default now(),
+  primary key (student_id, question_key)
+);
+
+create table public.flashcard_progress (
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  concept_id text not null,
+  strength smallint not null default 0 check (strength between 0 and 5),
+  due date not null,
+  seen integer not null default 0 check (seen >= 0),
+  updated_at timestamptz not null default now(),
+  primary key (student_id, concept_id)
+);
+
+create table public.exam_results (
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  exam_key text not null,
+  exam_date date not null,
+  milestone integer,
+  score integer not null check (score >= 0),
+  total integer not null check (total > 0),
+  topics jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  primary key (student_id, exam_key)
+);
+
 -- One-time invite codes created by students (valid 48 hours)
 create table public.invites (
   code text primary key,
@@ -37,6 +75,9 @@ create table public.links (
 
 alter table public.profiles enable row level security;
 alter table public.progress enable row level security;
+alter table public.mistake_items enable row level security;
+alter table public.flashcard_progress enable row level security;
+alter table public.exam_results enable row level security;
 alter table public.invites  enable row level security;
 alter table public.links    enable row level security;
 
@@ -51,6 +92,9 @@ create policy "rename self" on public.profiles for update using (id = auth.uid()
 
 -- progress and invites: owner only
 create policy "own progress" on public.progress for all using (student_id = auth.uid()) with check (student_id = auth.uid());
+create policy "own mistake items" on public.mistake_items for all using (student_id = auth.uid()) with check (student_id = auth.uid());
+create policy "own flashcard progress" on public.flashcard_progress for all using (student_id = auth.uid()) with check (student_id = auth.uid());
+create policy "own exam results" on public.exam_results for all using (student_id = auth.uid()) with check (student_id = auth.uid());
 create policy "own invites"  on public.invites  for all using (student_id = auth.uid()) with check (student_id = auth.uid());
 
 -- links: both sides can see; only the student can change what is shared; either side can remove
@@ -59,8 +103,8 @@ create policy "student edits link" on public.links for update using (student_id 
 create policy "either side removes" on public.links for delete using (student_id = auth.uid() or teacher_id = auth.uid());
 
 -- table privileges (RLS above still applies on top of these)
-revoke all on public.profiles, public.progress, public.invites, public.links from anon;
-grant select, insert, update, delete on public.profiles, public.progress, public.invites, public.links to authenticated;
+revoke all on public.profiles, public.progress, public.mistake_items, public.flashcard_progress, public.exam_results, public.invites, public.links from anon;
+grant select, insert, update, delete on public.profiles, public.progress, public.mistake_items, public.flashcard_progress, public.exam_results, public.invites, public.links to authenticated;
 revoke update on public.profiles from authenticated;
 grant update (name) on public.profiles to authenticated;
 revoke insert on public.links from authenticated;           -- links are only created by redeem_invite()

@@ -1,6 +1,6 @@
 # SteppeStep
 
-Mongolian-first English learning PWA for a structured A1→C1 learning journey.
+Mongolian-first English learning PWA for a structured A1→C2 learning journey.
 
 ## DevOps workflow
 
@@ -25,6 +25,22 @@ docker build -t steppestep \
 ```
 
 Never put `ANTHROPIC_API_KEY` in the Docker image or frontend; keep it in Supabase Edge Function secrets.
+
+## Supabase persistence
+
+The browser always keeps an offline copy of progress. When a student is signed in,
+the app backs it up in `progress.state` and mirrors mistakes, flashcard reviews,
+and weekly exam results into queryable tables. Apply the schema once in the
+Supabase SQL Editor:
+
+```bash
+# From a linked Supabase project:
+npx supabase db push --remote
+```
+
+If the CLI is not linked, open `supabase/migrations/20261126_progress_tables.sql`
+in the SQL Editor and run it after the base `supabase/schema.sql`. Until these
+tables are installed, sign-in and the JSON progress backup continue to work.
 
 ## Local development
 

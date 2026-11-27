@@ -64,21 +64,26 @@ export function buildRound(s, unit, no) {
   const pool = learnedPool(s, unit.id);
   const focus = unit.ids.map((id) => C[id]);
   const older = pool.filter((c) => !unit.ids.includes(c.id));
+  const advanced = unit.level === "B2" || unit.level === "C1" || unit.level === "C2";
   if (no < 4) {
     const ok = (q) => r.kinds.includes(q.kind);
     const mine = candidates(focus, pool).filter(ok);
     const words = new Set(mine.map((q) => q.cid)).size;
-    // A thin lesson (few words to work with) borrows a few questions from earlier
-    // lessons, so the round is not the same handful of words again and again.
+    // Earlier vocabulary remains in the question pool for distractors and for
+    // advanced sentence structures, but B2/C1 never replay an older concept.
+    // Lower levels keep the small review slice used by their ladder.
+    const review = older.length && !advanced ? 2 : 0;
     const own = older.length && words < 8 ? 6 : 8;
-    let out = spread(mine, own);
-    if (out.length < 8 && older.length) out.push(...spread(candidates(older, pool).filter(ok), 8 - out.length));
+    let out = spread(mine, own - review);
+    if (review) out.push(...spread(candidates(older, pool).filter(ok), review));
+    if (out.length < 8 && older.length && !advanced) out.push(...spread(candidates(older, pool).filter(ok), 8 - out.length));
     if (out.length < 5) out = [...out, ...many(focus, pool, 8 - out.length, no === 3 ? (q) => q.skill !== "listening" : undefined)]; // the writing round never borrows listening
     return shuffleApart(out);
   }
   const review = dueMistakes(s, pool, 2);
   const seen = new Set(review.map((q) => q.key));
-  const old = older.length ? many(older, pool, 3, (q) => !seen.has(q.key)) : [];
+  const oldCount = advanced ? 0 : 3;
+  const old = older.length ? many(older, pool, oldCount, (q) => !seen.has(q.key)) : [];
   const main = many(focus, pool, 10 - review.length - old.length);
   return shuffleApart([...review, ...old, ...main]);
 }
@@ -126,7 +131,8 @@ export function buildMixed(s, n = 8) {
   return shuffleApart(out);
 }
 
-export function buildReview(s, n = 8) {
+export function buildReview(s, n = 8, keys = null) {
   const pool = learnedPool(s);
-  return shuffle(Object.keys(s.mistakes)).map((k) => fromKey(k, pool)).filter(Boolean).slice(0, n);
+  const source = keys || Object.keys(s.mistakes);
+  return shuffle(source).map((k) => fromKey(k, pool)).filter(Boolean).map((item) => ({ ...item, review: true })).slice(0, n);
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { taughtWords } from "../lib/flashcards";
 import { shuffle } from "../lib/util";
 
@@ -76,10 +76,52 @@ function SpeedGame({ words, onScore, onDone }) {
 function SpellingGame({ words, onScore, onDone }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState([]);
+  const [typed, setTyped] = useState("");
   const [feedback, setFeedback] = useState(null);
+  const inputRef = useRef(null);
   const word = words[index % words.length];
   const letters = useMemo(() => shuffle(word.en.toLowerCase().split("")), [word]);
-  const answer = picked.map((letter) => letters[letter]).join("");
+  const answer = typed;
+
+  function indicesFor(value) {
+    const remaining = [...letters];
+    return [...value].map((letter) => {
+      const found = remaining.indexOf(letter);
+      if (found < 0) return null;
+      remaining[found] = null;
+      return found;
+    }).filter((value) => value !== null);
+  }
+
+  function sanitize(value) {
+    const raw = String(value).toLowerCase();
+    if (/[^a-z]/.test(raw)) return typed;
+    const remaining = [...letters];
+    for (const letter of raw) {
+      const found = remaining.indexOf(letter);
+      if (found < 0) return typed;
+      remaining[found] = null;
+    }
+    return raw;
+  }
+
+  function updateTyped(value) {
+    const clean = sanitize(value);
+    setTyped(clean);
+    setPicked(indicesFor(clean));
+  }
+
+  function chooseLetter(letterIndex) {
+    if (picked.includes(letterIndex)) return;
+    updateTyped(typed + letters[letterIndex]);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }
+
+  function removeLast() {
+    if (!typed) return;
+    updateTyped(typed.slice(0, -1));
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }
 
   function submit() {
     const ok = answer === word.en.toLowerCase();
@@ -90,37 +132,60 @@ function SpellingGame({ words, onScore, onDone }) {
   function continueAfterFeedback() {
     if (index + 1 >= Math.min(words.length, 8)) return onDone(feedback.stats);
     setIndex((value) => value + 1);
+    setTyped("");
     setPicked([]);
     setFeedback(null);
   }
 
   if (feedback) return (
-    <div className={"fb " + (feedback.ok ? "good" : "bad")}>
-      <h2>{feedback.ok ? "Зөв үг! 🎉" : "Энэ удаа буруу байна"}</h2>
-      {!feedback.ok && <p>Чиний бүтээсэн үг: <b>{answer}</b></p>}
-      <p>Зөв хариулт: <b>{word.en}</b></p>
-      <p className="muted">{word.mn}</p>
-      <button className="btn" onClick={continueAfterFeedback}>{index + 1 >= Math.min(words.length, 8) ? "Үр дүн харах" : "Дараагийн үг"}</button>
+    <div className="spelling-game">
+      <div className={"fb " + (feedback.ok ? "good" : "bad")}>
+        <h2>{feedback.ok ? "Зөв үг! 🎉" : "Энэ удаа буруу байна"}</h2>
+        {!feedback.ok && <p>Чиний бүтээсэн үг: <b>{answer}</b></p>}
+        <p>Зөв хариулт: <b>{word.en}</b></p>
+        <p className="muted">{word.mn}</p>
+        <button className="btn" autoFocus onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); continueAfterFeedback(); } }} onClick={continueAfterFeedback}>{index + 1 >= Math.min(words.length, 8) ? "Үр дүн харах" : "Дараагийн үг"}</button>
+      </div>
     </div>
   );
 
   return (
-    <>
-      <p className="muted">Зургийг хараад үсгүүдийг зөв дарааллаар дар.</p>
+    <div className="spelling-game">
+      <p className="muted">Зургийг хараад үсгүүдийг зөв дарааллаар дар эсвэл бич.</p>
       <div className="card q"><div className="flash-emoji">{word.emoji}</div><h2>{word.mn}</h2></div>
       <div className="slot">{answer || "\u00a0"}</div>
-      <div className="tiles">{letters.map((letter, i) => <button key={i} className="tile" disabled={picked.includes(i)} onClick={() => setPicked((value) => [...value, i])}>{letter}</button>)}</div>
-      <div className="row"><button className="btn alt" onClick={() => setPicked((value) => value.slice(0, -1))}>⌫</button><button className="btn" disabled={picked.length !== letters.length} onClick={submit}>Шалгах</button></div>
-    </>
+      <input
+        ref={inputRef}
+        className="input"
+        value={typed}
+        autoFocus
+        autoCapitalize="none"
+        autoComplete="off"
+        placeholder="Үгийг энд бичээрэй…"
+        onChange={(event) => updateTyped(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Backspace") {
+            event.preventDefault();
+            removeLast();
+          } else if (event.key === "Enter" && picked.length === letters.length) {
+            event.preventDefault();
+            submit();
+          }
+        }}
+      />
+      <div className="tiles">{letters.map((letter, i) => <button key={i} className="tile" disabled={picked.includes(i)} onClick={() => chooseLetter(i)}>{letter}</button>)}</div>
+      <div className="row"><button className="btn alt" onClick={removeLast}>⌫</button><button className="btn" disabled={picked.length !== letters.length} onClick={submit}>Шалгах</button></div>
+    </div>
   );
 }
 
-export default function Games({ s, onScore, onBack }) {
+export default function Games({ s, onScore, onComplete, onBack }) {
   const [words] = useState(() => taughtWords(s).filter((word) => !word.en.includes(" ")));
   const [mode, setMode] = useState(null);
   const [finished, setFinished] = useState(false);
   const [gameStats, setGameStats] = useState({ correct: 0, attempts: 0, maxCombo: 0 });
   const [gameResult, setGameResult] = useState(null);
+  const completedRef = useRef(false);
 
   const score = (ok, combo = 0) => {
     const next = {
@@ -138,8 +203,20 @@ export default function Games({ s, onScore, onBack }) {
     setFinished(false);
     setGameResult(null);
     setGameStats({ correct: 0, attempts: 0, maxCombo: 0 });
+    completedRef.current = false;
+  };
+  const backToGames = () => {
+    setMode(null);
+    setFinished(false);
+    setGameResult(null);
+    setGameStats({ correct: 0, attempts: 0, maxCombo: 0 });
+    completedRef.current = false;
   };
   const finish = (result = gameStats) => {
+    if (!completedRef.current) {
+      completedRef.current = true;
+      onComplete?.();
+    }
     setGameResult(result);
     setFinished(true);
   };
@@ -150,10 +227,10 @@ export default function Games({ s, onScore, onBack }) {
   if (finished) {
     const accuracy = gameResult?.attempts ? Math.round((gameResult.correct / gameResult.attempts) * 100) : 0;
     const title = accuracy >= 90 ? "Гайхалтай тоглолоо! 🏆" : accuracy >= 70 ? "Сайн байна! ⭐" : "Дахиад нэг оролдоод үзье! 💪";
-    return <div className="card res"><div className="big">{accuracy >= 70 ? "🏆" : "💪"}</div><h2>{title}</h2><div className="result-grid"><b>✅ {gameResult?.correct || 0}</b><b>🎯 {gameResult?.attempts || 0}</b><b>📊 {accuracy}%</b></div><p className="muted">Зөв хариулт · Нийт оролдлого · Нарийвчлал</p>{gameResult?.maxCombo > 0 && <p>🔥 Хамгийн урт combo: <b>{gameResult.maxCombo}</b></p>}<button className="btn" onClick={() => { setFinished(false); setGameResult(null); setGameStats({ correct: 0, attempts: 0, maxCombo: 0 }); }}>Дахин тоглох</button><button className="btn alt" onClick={onBack}>Буцах</button></div>;
+    return <div className="card res"><div className="big">{accuracy >= 70 ? "🏆" : "💪"}</div><h2>{title}</h2><div className="result-grid"><b>✅ {gameResult?.correct || 0}</b><b>🎯 {gameResult?.attempts || 0}</b><b>📊 {accuracy}%</b></div><p className="muted">Зөв хариулт · Нийт оролдлого · Нарийвчлал</p>{gameResult?.maxCombo > 0 && <p>🔥 Хамгийн урт combo: <b>{gameResult.maxCombo}</b></p>}<button className="btn" onClick={() => { setFinished(false); setGameResult(null); setGameStats({ correct: 0, attempts: 0, maxCombo: 0 }); }}>Дахин тоглох</button><button className="btn alt" onClick={backToGames}>Буцах</button></div>;
   }
   if (mode) {
-    return <><div className="top"><button className="back" onClick={onBack}>←</button><h1>🎮 {mode === "match" ? "Хос олох" : mode === "speed" ? "60 секунд" : "Үсэг бүтээгч"}</h1></div>{mode === "match" && <MatchGame words={words} onScore={score} onDone={() => finish()} />}{mode === "speed" && <SpeedGame words={words} onScore={score} onDone={() => finish()} />}{mode === "spell" && <SpellingGame words={words} onScore={score} onDone={finish} />}</>;
+    return <><div className="top"><button className="back" onClick={backToGames}>←</button><h1>🎮 {mode === "match" ? "Хос олох" : mode === "speed" ? "60 секунд" : "Үсэг бүтээгч"}</h1></div>{mode === "match" && <MatchGame words={words} onScore={score} onDone={() => finish()} />}{mode === "speed" && <SpeedGame words={words} onScore={score} onDone={() => finish()} />}{mode === "spell" && <SpellingGame words={words} onScore={score} onDone={finish} />}</>;
   }
   return (
     <>
