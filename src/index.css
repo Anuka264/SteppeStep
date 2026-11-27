@@ -614,7 +614,7 @@ body { min-height: 100vh; min-height: 100dvh; }
    signed-in screen fits comfortably without changing the login screen or
    reducing readability on smaller devices. */
 @media (min-width: 900px) {
-  .app.app-scale-80:not(.auth-app) { zoom: .8; width: 125%; min-height: 125vh; min-height: 125dvh; }
+  .app.app-scale-80:not(.auth-app) { zoom: .8; width: 100%; max-width: 100%; min-height: 125vh; min-height: 125dvh; }
 }
 @media (max-width: 1120px) {
   .app { padding: 0; }
