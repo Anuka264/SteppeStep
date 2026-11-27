@@ -1,6 +1,7 @@
 alter table public.profiles add column if not exists leaderboard_opt_in boolean not null default false;
 alter table public.profiles add column if not exists leaderboard_avatar text not null default '🌱';
 alter table public.profiles add column if not exists leaderboard_xp integer not null default 0;
+grant update (leaderboard_opt_in, leaderboard_avatar) on public.profiles to authenticated;
 
 create or replace function public.set_leaderboard_opt_in(p_opt_in boolean, p_avatar text default '🌱')
 returns void language plpgsql security definer set search_path = public as $$
@@ -37,3 +38,9 @@ revoke all on function public.get_leaderboard() from public, anon;
 grant execute on function public.set_leaderboard_opt_in(boolean, text) to authenticated;
 grant execute on function public.sync_leaderboard_progress() to authenticated;
 grant execute on function public.get_leaderboard() to authenticated;
+
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'profiles' and policyname = 'leaderboard preference') then
+    create policy "leaderboard preference" on public.profiles for update using (id = auth.uid()) with check (id = auth.uid());
+  end if;
+end $$;

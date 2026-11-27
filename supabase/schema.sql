@@ -110,6 +110,7 @@ revoke all on public.profiles, public.progress, public.mistake_items, public.fla
 grant select, insert, update, delete on public.profiles, public.progress, public.mistake_items, public.flashcard_progress, public.exam_results, public.invites, public.links to authenticated;
 revoke update on public.profiles from authenticated;
 grant update (name) on public.profiles to authenticated;
+grant update (leaderboard_opt_in, leaderboard_avatar) on public.profiles to authenticated;
 revoke insert on public.links from authenticated;           -- links are only created by redeem_invite()
 revoke update on public.links from authenticated;
 grant update (scopes, summary) on public.links to authenticated;
@@ -188,3 +189,9 @@ revoke all on function public.get_leaderboard() from public, anon;
 grant execute on function public.set_leaderboard_opt_in(boolean, text) to authenticated;
 grant execute on function public.sync_leaderboard_progress() to authenticated;
 grant execute on function public.get_leaderboard() to authenticated;
+
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'profiles' and policyname = 'leaderboard preference') then
+    create policy "leaderboard preference" on public.profiles for update using (id = auth.uid()) with check (id = auth.uid());
+  end if;
+end $$;

@@ -55,7 +55,7 @@ export default function Profile({ state, authProfile, localProfile, cloudOn, onC
     const serverOptIn = !!authProfile?.leaderboard_opt_in;
     if (!cloudOn || !authProfile?.id || !initialOptIn || serverOptIn) return undefined;
     const task = window.setTimeout(() => {
-      cloud.setLeaderboardOptIn(true, draft.avatar).catch((error) => {
+      cloud.syncLeaderboardPreference(true, draft.avatar).catch((error) => {
         console.error("Leaderboard preference migration failed", error);
         setLeaderboardError("Leaderboard тохиргоог хадгалж чадсангүй.");
       });
@@ -69,7 +69,7 @@ export default function Profile({ state, authProfile, localProfile, cloudOn, onC
     saveLocalProfile(value);
     onChange?.(value);
     if (cloudOn && (Object.prototype.hasOwnProperty.call(next, "leaderboardOptIn") || Object.prototype.hasOwnProperty.call(next, "avatar"))) {
-      cloud.setLeaderboardOptIn(value.leaderboardOptIn, value.avatar).then(refreshLeaderboard).catch((error) => {
+      cloud.syncLeaderboardPreference(value.leaderboardOptIn, value.avatar).then(refreshLeaderboard).catch((error) => {
         console.error("Leaderboard preference update failed", error);
         setLeaderboardError("Leaderboard тохиргоог хадгалж чадсангүй.");
       });
@@ -116,7 +116,7 @@ export default function Profile({ state, authProfile, localProfile, cloudOn, onC
         {cloudOn && <button className="btn alt account-button" onClick={onAccount}>⚙️ Бүртгэл, багшийн холбоос</button>}
       </main>
 
-      <aside className="profile-rail"><section className="leaderboard-panel"><div className="profile-section-title"><h2>Leaderboard</h2><span>{participating ? "Оролцож байна" : "Нээлттэй сонголт"}</span></div><p className="muted">Оролцогчдын XP-г эрэмбэлж харуулна.</p><label className="leaderboard-toggle"><input type="checkbox" checked={participating} onChange={(e) => update({ leaderboardOptIn: e.target.checked })} /><span><b>Leaderboard-д оролцох</b><small>{participating ? "Таны нэр, avatar, XP бусад оролцогчдод харагдана." : "Та одоогоор бусдад харагдахгүй."}</small></span></label>{participating ? <><div className="leaderboard-list">{leaderboard.map((row) => <div className={"leader-row" + (row.is_me ? " me" : "")} key={(row.rank || 0) + ":" + row.name}><strong className="rank">{row.rank === 1 ? "👑" : `#${row.rank}`}</strong><span className="leader-avatar">{row.avatar || "🌱"}</span><span className="leader-name"><b>{row.name || "Сурагч"}</b><small>{row.is_me ? "Энэ бол чи" : "Оролцогч"}</small></span><strong className="leader-xp">{row.xp || 0} XP</strong></div>)}</div>{leaderboardError ? <div className="leaderboard-empty">{leaderboardError}</div> : !leaderboard.length ? <div className="leaderboard-empty">Оролцогчдыг ачаалж байна…</div> : null}</> : <div className="leaderboard-locked">🏆 Оролцох эсэхээ та өөрөө шийднэ. Идэвхжүүлбэл leaderboard-д нэгдэнэ.</div>}</section><section className="profile-tip"><span>💡</span><div><b>Жижиг зөвлөгөө</b><p>Өдөр бүр нэг жижиг зорилго биелүүлбэл том ахиц ирнэ.</p></div></section></aside>
+      <aside className="profile-rail"><section className="leaderboard-panel"><div className="profile-section-title"><h2>Leaderboard</h2><span>{participating ? "Оролцож байна" : "Нээлттэй сонголт"}</span></div><p className="muted">Оролцогчдын XP-г эрэмбэлж харуулна.</p><label className="leaderboard-toggle"><input type="checkbox" checked={participating} onChange={(e) => update({ leaderboardOptIn: e.target.checked })} /><span><b>Leaderboard-д оролцох</b><small>{participating ? "Таны нэр, avatar, XP бусад оролцогчдод харагдана." : "Та одоогоор бусдад харагдахгүй."}</small></span></label>{leaderboardError && <div className="leaderboard-empty">{leaderboardError}</div>}{participating ? <><div className="leaderboard-list">{leaderboard.map((row) => <div className={"leader-row" + (row.is_me ? " me" : "")} key={(row.rank || 0) + ":" + row.name}><strong className="rank">{row.rank === 1 ? "👑" : `#${row.rank}`}</strong><span className="leader-avatar">{row.avatar || "🌱"}</span><span className="leader-name"><b>{row.name || "Сурагч"}</b><small>{row.is_me ? "Энэ бол чи" : "Оролцогч"}</small></span><strong className="leader-xp">{row.xp || 0} XP</strong></div>)}</div>{!leaderboardError && !leaderboard.length ? <div className="leaderboard-empty">Оролцогчдыг ачаалж байна…</div> : null}</> : <div className="leaderboard-locked">🏆 Оролцох эсэхээ та өөрөө шийднэ. Идэвхжүүлбэл leaderboard-д нэгдэнэ.</div>}</section><section className="profile-tip"><span>💡</span><div><b>Жижиг зөвлөгөө</b><p>Өдөр бүр нэг жижиг зорилго биелүүлбэл том ахиц ирнэ.</p></div></section></aside>
     </div>
   </div>;
 }

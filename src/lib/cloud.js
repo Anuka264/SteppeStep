@@ -72,11 +72,32 @@ export async function deleteAccount(currentEmail, password) {
 }
 
 export async function setLeaderboardOptIn(optIn, avatar = "🌱") {
-  const { error } = await supabase.rpc("set_leaderboard_opt_in", {
+  const preference = {
     p_opt_in: !!optIn,
     p_avatar: String(avatar || "🌱").slice(0, 16),
-  });
-  if (error) throw error;
+  };
+  const { error } = await supabase.rpc("set_leaderboard_opt_in", preference);
+  if (!error) return;
+
+  // Fallback for a production database that has the columns but not the RPC.
+  // RLS still restricts this update to the signed-in user's own profile.
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData?.user?.id;
+  if (!userId) throw error;
+  const { error: fallbackError } = await supabase.from("profiles").update({
+    leaderboard_opt_in: !!optIn,
+    leaderboard_avatar: preference.p_avatar,
+  }).eq("id", userId);
+  if (fallbackError) throw error;
+}
+
+export async function syncLeaderboardPreference(optIn, avatar = "🌱") {
+  await setLeaderboardOptIn(optIn, avatar);
+  try {
+    await syncLeaderboardProgress();
+  } catch (error) {
+    console.warn("Leaderboard XP sync unavailable", error);
+  }
 }
 
 export async function syncLeaderboardProgress() {
