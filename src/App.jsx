@@ -300,6 +300,7 @@ export default function App() {
           onFlashcards={() => setView("flashcards")}
           onGames={() => setView("games")}
           onExam={openExam}
+          onReading={() => setView("reading")}
         />
       )}
       {view === "account" && (

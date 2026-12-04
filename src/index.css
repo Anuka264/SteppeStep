@@ -150,6 +150,10 @@ button:focus-visible, input:focus-visible { outline: 0; box-shadow: 0 0 0 3px co
 .reading-option b { font-size: 13px; }
 .reading-option small { color: var(--mut); font-size: 11px; }
 .reading-option .level-badge { margin: 0; width: fit-content; }
+.reading-level-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 8px; }
+.reading-level-item { display: grid; gap: 4px; padding: 7px; border: 1px solid var(--line); border-radius: 10px; opacity: .62; }
+.reading-level-item.ready { border-color: var(--ok); opacity: 1; }
+.reading-level-item small { color: var(--mut); font-size: 10px; font-weight: 800; }
 .reading-main { min-width: 0; }
 .reading-hero { background: linear-gradient(125deg, #2359ad, #6f70db 58%, #a185e8); color: white; }
 .reading-hero h2 { margin: 12px 0 2px; font-size: clamp(24px, 4vw, 38px); }
