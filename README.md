@@ -77,6 +77,12 @@ after its Mongolian gloss, frequency band, and bilingual example have been
 checked. The app tracks each lemma as `seen`, `recalled`, or `used`; encountering
 a word in a passage does not automatically count it as mastered.
 
+Untranslated A2 candidates are kept separately in
+`data/review/a2-candidate-lemmas.csv`; they are not part of the app catalog
+until Mongolian translations and examples are supplied. Verify that candidate
+IDs are unique and separate from the catalog with
+`npm run vocabulary:check-a2-candidates`.
+
 Use `vocabulary:review` to see the release queue by CEFR level. It reports rows
 that still need a Mongolian gloss, frequency band, and bilingual examples; it
 does not mark anything reviewed automatically. Add `--output=data/review/a2.csv`
