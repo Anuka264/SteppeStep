@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "check": "node scripts/check-curriculum.mjs"
+    "check": "node scripts/check-curriculum.mjs",
+    "vocabulary:export": "node scripts/export-vocabulary.mjs",
+    "vocabulary:check": "node scripts/check-vocabulary.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

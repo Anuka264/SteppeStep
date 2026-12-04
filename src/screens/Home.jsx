@@ -2,6 +2,7 @@ import { AVAILABLE_UNITS, LEVEL_BADGES, LEVEL_LABELS, ROADMAP_LEVELS, UNITS } fr
 import { SKILL_MN } from "../lib/questions";
 import { activeDayCount, dstr, isWeeklyExamDue, nextExamMilestone } from "../lib/store";
 import { skillDisplay } from "../lib/mastery";
+import { vocabularyCounts } from "../lib/vocabulary";
 import Mascot from "../components/Mascot";
 
 const GOALS = [{ q: 10, label: "≈ 5 мин" }, { q: 20, label: "≈ 10 мин" }, { q: 40, label: "≈ 20 мин" }];
@@ -21,6 +22,7 @@ export default function Home({ s, len, onOpenUnit, onPractice, onGoal, onRestDay
   const todayXp = Math.min(10, s.todayXp || 0);
   const completedUnits = AVAILABLE_UNITS.filter((u) => s.passed[u.id]).length;
   const skillEntries = Object.keys(SKILL_MN).filter((key) => s.stats?.[key]);
+  const vocabulary = vocabularyCounts(s);
   const examDue = isWeeklyExamDue(s);
   const examMilestone = nextExamMilestone(s);
 
@@ -44,6 +46,7 @@ export default function Home({ s, len, onOpenUnit, onPractice, onGoal, onRestDay
       <div className="rail-card level-card"><Mascot className="rail-icon" /><div><span className="muted">Таны түвшин</span><h2><span className={"level-badge level-" + currentLevel.toLowerCase()}>{LEVEL_BADGES[currentLevel]} {currentLevel}</span>{LEVEL_LABELS[currentLevel]}</h2><p className="muted">{currentLevel === "C2" && !firstIncomplete ? "Бүх түвшин дууссан" : `Дараагийн алхам: ${nextLevel}`}</p></div><div className="mini-bar"><i style={{ width: Math.max(8, Math.min(100, completedUnits / Math.max(1, AVAILABLE_UNITS.length) * 100)) + "%" }} /></div></div>
       <div className="rail-card rest-card"><div className="section-heading"><b>Streak хамгаалалт</b><span>❄️ {s.freezes || 0} / 2</span></div><p className="muted">Хичээллэхгүй өдрөө сонгоно уу.</p><div className="row days">{DAYS.map((label, day) => <button key={day} className={"chip" + ((s.restDays || []).includes(day) ? " on" : "")} onClick={() => { const selected = s.restDays || []; if (selected.includes(day)) onRestDays(selected.filter((value) => value !== day)); else if (selected.length < 2) onRestDays([...selected, day]); }}>{label}</button>)}</div></div>
       <div className="rail-card"><div className="section-heading"><b>Сургалтын явц</b><span>📈</span></div><div className="rail-stats"><div><strong>{weeklyAnswers}</strong><small>асуулт</small></div><div><strong>{completedUnits}</strong><small>хичээл</small></div><div><strong>{activeDayCount(s)}</strong><small>идэвхтэй өдөр</small></div></div><button className="linkish" onClick={onExam}>{examDue ? "7 хоногийн шалгалт →" : "Шалгалтын түүх →"}</button><small className="muted exam-required">Дараагийн шалгалт: {examMilestone}-р идэвхтэй өдөр{examDue ? " · Одоо заавал өгнө" : ""}</small></div>
+      <div className="rail-card vocabulary-card"><div className="section-heading"><b>Үгсийн сан</b><span>📚</span></div><div className="vocabulary-stats"><div><strong>{vocabulary.recalled}</strong><small>эргүүлэн санасан</small></div><div><strong>{vocabulary.seen}</strong><small>танилцсан</small></div><div><strong>{vocabulary.used}</strong><small>бичиж хэрэглэсэн</small></div></div><p className="muted">Зөвхөн үзсэнээр биш, хэрэглэснээр баттай болно.</p></div>
       <div className="rail-card"><div className="section-heading"><b>Өнөөдрийн даалгавар</b><span>🎯</span></div><div className="quest"><span>⚡</span><div><b>10 XP цуглуулах</b><div className="mini-bar"><i style={{ width: todayXp * 10 + "%" }} /></div><small>{todayXp} / 10 XP</small></div></div><div className="quest"><span>🧠</span><div><b>Flashcards давтах {dailyTasks.flashcards ? "✅" : ""}</b><small>{dailyTasks.flashcards ? "Өнөөдөр дууссан" : "Үгсээ бататгаарай"}</small></div><button className="round-link" onClick={onFlashcards}>›</button></div><div className="quest"><span>🎮</span><div><b>Нэг тоглоом тоглох {dailyTasks.game ? "✅" : ""}</b><small>{dailyTasks.game ? "Өнөөдөр дууссан" : "Хөгжилтэйгээр сураарай"}</small></div><button className="round-link" onClick={onGames}>›</button></div></div>
       <div className="rail-card encouragement"><span>✨</span><div><b>Чи чадна!</b><p>Өнөөдөр 5 минут ч гэсэн хийвэл маргааш илүү амар болно.</p></div></div>
       {skillEntries.length > 0 && <div className="rail-card skills"><div className="section-heading"><b>Чадварын түвшин</b><span>💡</span></div>{skillEntries.map((key) => <div className="skill-row" key={key}><span>{SKILL_MN[key]}</span><strong>{skillDisplay(s.stats[key])}</strong></div>)}<button className="linkish" onClick={onMistakes}>Алдааны дэвтэр →</button></div>}

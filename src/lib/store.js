@@ -1,4 +1,5 @@
 // Progress is kept in this browser's localStorage, and backed up to Supabase when signed in.
+import { updateVocabulary } from "./vocabulary";
 const KEY = "steppestep.v2";
 const GAME_COUNT_VERSION = 2;
 
@@ -25,6 +26,7 @@ export const fresh = () => ({
   learned: {}, // unitId: true once the lesson cards were viewed
   passed: {}, // unitId: true once the unit practice was passed
   stats: {}, // per skill: adaptive diff plus evidence for displayed proficiency
+  vocabulary: {}, // lemma id -> { seen, recalled, used }
   mistakes: {}, // question key: { box, due }
   restDays: [], // weekday numbers (0 = Sunday) that never break a streak
   freezes: 0,
@@ -247,7 +249,11 @@ export function recordFlashcard(s, id, known) {
   const strength = known ? Math.min(5, old.strength + 1) : Math.max(0, old.strength - 1);
   const days = known ? [1, 1, 2, 4, 7, 14][strength] : 1;
   cards[id] = { strength, due: dstr(days), seen: (old.seen || 0) + 1 };
-  return { ...recordBonusActivity(s, "flashcards", known ? 4 : 1), flashcards: cards };
+  return {
+    ...recordBonusActivity(s, "flashcards", known ? 4 : 1),
+    flashcards: cards,
+    vocabulary: updateVocabulary(s.vocabulary, id, known ? "recalled" : "seen"),
+  };
 }
 
 export function recordExam(s, result) {
@@ -280,7 +286,12 @@ export function save(s) {
 const BOX_DAYS = [0, 1, 3, 7, 14, 30];
 
 export function record(s, item, ok) {
-  const n = { ...recordActivity(s, 1, ok ? 10 : 0), stats: { ...s.stats }, mistakes: { ...s.mistakes } };
+  const n = {
+    ...recordActivity(s, 1, ok ? 10 : 0),
+    stats: { ...s.stats },
+    mistakes: { ...s.mistakes },
+    vocabulary: updateVocabulary(s.vocabulary, item, ok ? (item.skill === "writing" ? "used" : "recalled") : "seen"),
+  };
 
   // Adaptive difficulty per skill: 85%+ goes up, 50% or less goes down.
   const st = n.stats[item.skill] || { diff: 1, recent: [], attempts: 0, correct: 0, levelEvidence: {} };

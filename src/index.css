@@ -135,6 +135,12 @@ button:focus-visible, input:focus-visible { outline: 0; box-shadow: 0 0 0 3px co
 .rail-stats strong, .rail-stats small { display: block; }
 .rail-stats strong { color: var(--pri); font-size: 21px; }
 .rail-stats small { color: var(--mut); font-size: 11px; font-weight: 800; }
+.vocabulary-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 12px 0 8px; text-align: center; }
+.vocabulary-stats > div { padding: 8px 3px; border-radius: 12px; background: var(--soft); }
+.vocabulary-stats strong, .vocabulary-stats small { display: block; }
+.vocabulary-stats strong { color: var(--pri); font-size: 18px; }
+.vocabulary-stats small { color: var(--mut); font-size: 10px; font-weight: 800; line-height: 1.25; }
+.vocabulary-card p { font-size: 11px; }
 .linkish { padding: 0; color: var(--pri); font-size: 13px; font-weight: 900; }
 .linkish:disabled { color: var(--mut); opacity: .8; cursor: not-allowed; }
 .exam-required { display: block; margin-top: 6px; font-size: 11px; }

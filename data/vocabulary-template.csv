@@ -1,0 +1,4 @@
+id,lemma,part_of_speech,mongolian_gloss,sense,cefr_band,frequency_band,example_en,example_mn,collocations,review_status
+hello,hello,interjection,сайн уу,greeting,A1,high,"Hello, Bat!","Сайн уу, Бат!","say hello",reviewed
+decision,decision,noun,шийдвэр,choice made after thinking,B1,high,"She made an important decision.","Тэр чухал шийдвэр гаргасан.","make a decision",draft
+coherent,coherent,adjective,уялдаатай,logical and connected,C2,low,"His explanation was coherent.","Түүний тайлбар уялдаатай байсан.","coherent argument",draft

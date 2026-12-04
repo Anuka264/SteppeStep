@@ -37,7 +37,7 @@ function Student({ l, onRemove }) {
                 <span className="pill">⭐ {a.xp}</span>
                 <span className="pill">Өнөөдөр {a.day === dstr() ? a.today : 0} / {a.goal}</span>
               </div>
-              <div className="teacher-task-row"><span>⚡ {a.todayXp || 0} / 10 XP</span><span>{a.dailyTasks?.flashcards ? "🧠 ✅" : "🧠 ⏳"}</span><span>{a.dailyTasks?.game ? "🎮 ✅" : "🎮 ⏳"}</span><span>📅 {a.activeDays || 0} өдөр</span></div>
+              <div className="teacher-task-row"><span>⚡ {a.todayXp || 0} / 10 XP</span><span>{a.dailyTasks?.flashcards ? "🧠 ✅" : "🧠 ⏳"}</span><span>{a.dailyTasks?.game ? "🎮 ✅" : "🎮 ⏳"}</span><span>📅 {a.activeDays || 0} өдөр</span><span>📚 {sc?.vocabulary?.recalled || 0} үг санасан</span></div>
               <div className="week">
                 {days.map((d) => {
                   const n = a.days?.[d] || 0;

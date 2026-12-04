@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { C } from "./concepts";
+import { vocabularyCounts } from "./vocabulary";
 
 export const DEFAULT_SCOPES = { activity: true, scores: true, weak: false };
 
@@ -31,6 +32,7 @@ export function buildSummary(s, scopes) {
       // Preserve proficiency evidence for the teacher. `diff` remains an
       // internal adaptive value and is no longer shown as CEFR stars.
       skills: s.stats,
+      vocabulary: vocabularyCounts(s),
       exams: (s.exams || []).slice(0, 8),
     };
   }
