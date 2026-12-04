@@ -114,7 +114,7 @@ export default function Tutor({ state, onChange, onBack }) {
 
   return (
     <>
-      <div className="top tutor-top"><button className="back" onClick={onBack} aria-label="Буцах">←</button><div><h1>🤖 AI багш</h1><small className="muted">Ярьж, бичиж, алдаагаа засуулаарай</small></div><button className="tutor-clear" onClick={clearConversation} disabled={busy}>🗑️ Устгах</button><span className={"ai-status " + aiMode}>{aiMode === "ai" ? "AI" : aiMode === "limited" ? "LIMIT" : aiMode === "error" ? "ERROR" : "DEMO"}</span>{supabase && <small className="ai-budget">{used}/{DAILY_LIMIT} өнөөдөр</small>}</div>
+      <div className="top tutor-top"><button className="back" onClick={onBack} aria-label="Буцах">←</button><div><h1>🤖 AI багш</h1><small className="muted">Ярьж, бичиж, алдаагаа засуулаарай</small></div><button className="tutor-clear" onClick={clearConversation} disabled={busy}>🗑️ Устгах</button><span className={"ai-status " + aiMode}>{aiMode === "ai" ? "AI" : aiMode === "limited" ? "LIMIT" : aiMode === "error" ? "ERROR" : aiMode === "fallback" ? "LOCAL" : "DEMO"}</span>{supabase && <small className="ai-budget">{used}/{DAILY_LIMIT} өнөөдөр</small>}</div>
       <div className="tutor-switch"><button className={mode === "chat" ? "on" : ""} onClick={() => setMode("chat")}>💬 Чат</button><button className={mode === "speak" ? "on" : ""} onClick={() => setMode("speak")}>🎙️ Ярих</button></div>
       <div className="tutor-card">
         <div className="chat-list">

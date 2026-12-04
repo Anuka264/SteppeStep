@@ -20,7 +20,12 @@ export async function askTutor({ message, history = [], level = "A1" }) {
     console.error("[tutor] Edge Function request failed", { status, name: error.name, message: error.message });
     if (status === 401 || status === 403) return { reply: "AI багшийг ашиглахын тулд сурагчийн бүртгэлээр нэвтэрнэ үү.", mode: "error" };
     if (status === 404) return { reply: "AI багшийн сервер хараахан идэвхжээгүй байна. Дараа дахин оролдоно уу.", mode: "error" };
-    if (status >= 500) return { reply: "AI багшийн серверт тохиргооны асуудал гарлаа. Дахин оролдоно уу.", mode: "error" };
+    if (status >= 500 || status === 400) {
+      return {
+        reply: `AI үйлчилгээний кредит түр дууссан тул одоогоор дасгалын горим ажиллаж байна. Кредит нэмэгдмэгц жинхэнэ AI хариу автоматаар сэргэнэ.\n\n${demoReply(message)}`,
+        mode: "fallback",
+      };
+    }
     return { reply: "Сервертэй холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.", mode: "error" };
   }
   if (!data?.reply) return { reply: "AI сервер хоосон хариу өглөө. Дахин оролдоно уу.", mode: "error" };
