@@ -5,6 +5,7 @@ import { skillDisplay } from "../lib/mastery";
 import { dstr } from "../lib/store";
 import * as cloud from "../lib/cloud";
 import { ProfileDetails } from "./Account";
+import { READINGS } from "../data/readings";
 
 const DOW = ["Ня", "Да", "Мя", "Лх", "Пү", "Ба", "Бя"];
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -37,7 +38,7 @@ function Student({ l, onRemove }) {
                 <span className="pill">⭐ {a.xp}</span>
                 <span className="pill">Өнөөдөр {a.day === dstr() ? a.today : 0} / {a.goal}</span>
               </div>
-              <div className="teacher-task-row"><span>⚡ {a.todayXp || 0} / 10 XP</span><span>{a.dailyTasks?.flashcards ? "🧠 ✅" : "🧠 ⏳"}</span><span>{a.dailyTasks?.game ? "🎮 ✅" : "🎮 ⏳"}</span><span>📅 {a.activeDays || 0} өдөр</span><span>📚 {sc?.vocabulary?.recalled || 0} үг санасан</span></div>
+              <div className="teacher-task-row"><span>⚡ {a.todayXp || 0} / 10 XP</span><span>{a.dailyTasks?.flashcards ? "🧠 ✅" : "🧠 ⏳"}</span><span>{a.dailyTasks?.game ? "🎮 ✅" : "🎮 ⏳"}</span><span>📅 {a.activeDays || 0} өдөр</span><span>📚 {sc?.vocabulary?.recalled || 0} үг санасан</span><span>📖 {Object.keys(a.readingProgress || {}).length} уншлага</span></div>
               <div className="week">
                 {days.map((d) => {
                   const n = a.days?.[d] || 0;
@@ -63,6 +64,11 @@ function Student({ l, onRemove }) {
               <div className="teacher-skills">{Object.keys(SKILL_MN).filter((k) => sc.skills?.[k]).map((k) => <span key={k}>{SKILL_MN[k]}: <b>{skillDisplay(sc.skills[k])}</b></span>)}</div>
             </>
           ) : NOT_SHARED}
+          </section>
+
+          <section className="teacher-panel">
+          <div className="teacher-panel-title"><h3>Унших дадлага</h3><span>📖</span></div>
+          {a?.readingProgress && Object.keys(a.readingProgress).length ? <div className="teacher-reading-list">{Object.entries(a.readingProgress).map(([id, progress]) => { const reading = READINGS.find((item) => item.id === id); return <div className="teacher-reading-row" key={id}><span className={"level-badge level-" + (reading?.level || "A1").toLowerCase()}>{reading?.level || "?"}</span><b>{reading?.title || id}</b><small>{progress.attempts || 0} шалгалт · {progress.bestScore || 0} / {progress.total || "–"}</small></div>; })}</div> : <p className="muted">Одоогоор уншлагын бүртгэл алга.</p>}
           </section>
 
           <section className="teacher-panel">

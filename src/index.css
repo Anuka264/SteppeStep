@@ -466,6 +466,10 @@ button:focus-visible, input:focus-visible { outline: 0; box-shadow: 0 0 0 3px co
 .teacher-exam-row b { color: var(--pri); }
 .teacher-exam-row span, .teacher-exam-row small { color: var(--mut); font-size: 11px; font-weight: 700; }
 .teacher-exam-row small { text-align: right; }
+.teacher-reading-list { display: grid; gap: 7px; }
+.teacher-reading-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--card); }
+.teacher-reading-row b { font-size: 12px; }
+.teacher-reading-row small { color: var(--mut); font-size: 11px; font-weight: 700; text-align: right; }
 .teacher-remove { width: auto; margin-top: 14px; }
 .teacher-guide p { margin: 6px 0 0; font-size: 12px; }
 @media (max-width: 1100px) { .teacher-master-detail { grid-template-columns: 220px minmax(0, 1fr); } }

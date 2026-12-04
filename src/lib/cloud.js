@@ -22,6 +22,7 @@ export function buildSummary(s, scopes) {
       activeDays: Object.keys(s.activeDays || {}).length,
       gamesPlayed: s.gamesPlayed || 0,
       dailyTasks: s.dailyTasks || {},
+      readingProgress: s.readingProgress || {},
     };
   }
   if (scopes.scores) {
