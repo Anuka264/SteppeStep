@@ -7564,5 +7564,44 @@
     "exampleMn": "",
     "collocations": [],
     "status": "draft"
+  },
+  {
+    "id": "W:achieving",
+    "lemma": "achieving",
+    "partOfSpeech": "word",
+    "mongolian": "хүрэх / биелүүлэх",
+    "sense": "academic-collocations",
+    "level": "B2",
+    "frequency": "",
+    "exampleEn": "",
+    "exampleMn": "",
+    "collocations": [],
+    "status": "draft"
+  },
+  {
+    "id": "W:included",
+    "lemma": "included",
+    "partOfSpeech": "word",
+    "mongolian": "багтаасан",
+    "sense": "formal-requests",
+    "level": "B2",
+    "frequency": "",
+    "exampleEn": "",
+    "exampleMn": "",
+    "collocations": [],
+    "status": "draft"
+  },
+  {
+    "id": "W:new",
+    "lemma": "new",
+    "partOfSpeech": "word",
+    "mongolian": "шинэ",
+    "sense": "formal-requests",
+    "level": "B2",
+    "frequency": "",
+    "exampleEn": "",
+    "exampleMn": "",
+    "collocations": [],
+    "status": "draft"
   }
 ]

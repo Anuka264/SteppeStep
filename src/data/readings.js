@@ -95,4 +95,36 @@ export const READINGS = [
       { q: "When was the bridge built?", options: ["Last year", "Yesterday", "Next year"], answer: "Last year" },
     ],
   },
+  {
+    id: "b2-balanced-approach",
+    level: "B2",
+    status: "coming_soon",
+    title: "A balanced approach",
+    subtitle: "Academic collocations and cause-effect reasoning · coming soon",
+    text: "A regular study approach can have a positive impact, but achieving a long-term goal requires careful planning. Learners need to maintain a healthy balance between practice and rest, because progress is more effective when the routine is realistic.",
+    wordIds: ["W:regular", "W:study", "W:approach", "W:positive", "W:impact", "W:achieving", "W:goal", "W:requires", "W:planning", "W:maintain", "W:healthy", "W:balance", "W:effective", "W:progress"],
+    glossary: {
+      regular: "тогтмол", study: "суралцах", approach: "арга барил", positive: "эерэг", impact: "нөлөө", achieving: "хүрэх / биелүүлэх", goal: "зорилго", requires: "шаарддаг", planning: "төлөвлөлт", maintain: "хадгалах", healthy: "эрүүл", balance: "тэнцвэр", effective: "үр дүнтэй", progress: "ахиц",
+    },
+    questions: [
+      { q: "What can a regular study approach have?", options: ["A positive impact", "A delayed flight", "A locked door"], answer: "A positive impact" },
+      { q: "What should learners maintain?", options: ["A healthy balance", "A new deadline", "A difficult flight"], answer: "A healthy balance" },
+    ],
+  },
+  {
+    id: "b2-missed-deadline",
+    level: "B2",
+    status: "coming_soon",
+    title: "A missed deadline",
+    subtitle: "Evidence, explanation, and formal time clauses · coming soon",
+    text: "The report was not ready by the deadline because the final file was delayed. The team sent an explanation and included evidence of the problem. They will confirm a new schedule until every part is available.",
+    wordIds: ["W:report", "W:ready", "W:deadline", "W:file", "W:delayed", "W:send", "W:explanation", "W:included", "W:evidence", "W:confirm", "W:new", "W:schedule", "W:until", "W:available"],
+    glossary: {
+      report: "тайлан", ready: "бэлэн", deadline: "эцсийн хугацаа", file: "файл", delayed: "хойшилсон", send: "илгээх", explanation: "тайлбар", included: "багтаасан", evidence: "нотолгоо", confirm: "батлах", new: "шинэ", schedule: "хуваарь", until: "хүртэл", available: "боломжтой",
+    },
+    questions: [
+      { q: "Why was the report not ready?", options: ["The final file was delayed", "The team was on holiday", "The schedule was easy"], answer: "The final file was delayed" },
+      { q: "What did the team include?", options: ["Evidence", "A new lesson", "A flight"], answer: "Evidence" },
+    ],
+  },
 ];
