@@ -68,6 +68,7 @@ npm run vocabulary:export       # creates data/vocabulary.csv
 npm run vocabulary:check -- data/vocabulary.csv
 npm run vocabulary:build       # creates the app-readable JSON catalog
 npm run vocabulary:review -- data/vocabulary.csv --level=A2
+npm run vocabulary:review-a2-senses # creates data/review/a2-sense-review.csv
 npm run vocabulary:add-sense-fields # one-time migration for context-aware meanings
 npm run readings:check         # validates passage metadata and vocabulary links
 npm run release:readiness      # reports which levels are safe to unlock

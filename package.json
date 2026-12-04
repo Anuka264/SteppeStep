@@ -13,6 +13,7 @@
     "vocabulary:check": "node scripts/check-vocabulary.mjs",
     "vocabulary:build": "node scripts/build-vocabulary.mjs",
     "vocabulary:review": "node scripts/review-vocabulary.mjs",
+    "vocabulary:review-a2-senses": "node scripts/review-a2-senses.mjs",
     "vocabulary:add-a2": "node scripts/add-a2-candidates.mjs",
     "vocabulary:migrate-a2": "node scripts/migrate-a2-candidates.mjs",
     "vocabulary:check-a2-candidates": "node scripts/check-a2-candidates.mjs",
