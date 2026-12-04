@@ -146,6 +146,7 @@ button:focus-visible, input:focus-visible { outline: 0; box-shadow: 0 0 0 3px co
 .reading-list > p { font-size: 11px; }
 .reading-option { display: grid; gap: 4px; width: 100%; padding: 11px; margin-top: 8px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); text-align: left; }
 .reading-option.selected { border-color: var(--pri); background: color-mix(in srgb, var(--pri) 10%, var(--card)); }
+.reading-option.locked { opacity: .62; cursor: not-allowed; }
 .reading-option b { font-size: 13px; }
 .reading-option small { color: var(--mut); font-size: 11px; }
 .reading-option .level-badge { margin: 0; width: fit-content; }

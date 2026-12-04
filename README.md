@@ -78,10 +78,12 @@ a word in a passage does not automatically count it as mastered.
 it to `src/data/generated/vocabulary.json` for fast browser lookups; generated
 data should be rebuilt after each CSV review rather than edited by hand.
 
-The first graded-reading pilot is available from the student sidebar. It
-records passage exposure, provides clickable Mongolian glosses, and checks
+The graded-reading pilot is available from the student sidebar. It records
+passage exposure, provides clickable Mongolian glosses, and checks
 comprehension without promoting every encountered word to mastered
-vocabulary. Additional level-specific passages can be added to
+vocabulary. The two A1 passages are reviewed and available; two A2 passages
+are already modeled as locked `coming_soon` content so they can be reviewed
+before release. Additional level-specific passages can be added to
 `src/data/readings.js` using the same structure.
 
 To release a change, push it to `main`:
