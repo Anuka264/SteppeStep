@@ -24,7 +24,7 @@ export const fresh = () => ({
   savedAt: 0, // used to decide which copy is newer (this device or the cloud)
   learned: {}, // unitId: true once the lesson cards were viewed
   passed: {}, // unitId: true once the unit practice was passed
-  stats: {}, // per skill: { diff, recent[] }
+  stats: {}, // per skill: adaptive diff plus evidence for displayed proficiency
   mistakes: {}, // question key: { box, due }
   restDays: [], // weekday numbers (0 = Sunday) that never break a streak
   freezes: 0,
@@ -283,7 +283,7 @@ export function record(s, item, ok) {
   const n = { ...recordActivity(s, 1, ok ? 10 : 0), stats: { ...s.stats }, mistakes: { ...s.mistakes } };
 
   // Adaptive difficulty per skill: 85%+ goes up, 50% or less goes down.
-  const st = n.stats[item.skill] || { diff: 1, recent: [] };
+  const st = n.stats[item.skill] || { diff: 1, recent: [], attempts: 0, correct: 0, levelEvidence: {} };
   let recent = [...st.recent, ok ? 1 : 0].slice(-10);
   let diff = st.diff;
   if (recent.length >= 5) {
@@ -296,7 +296,11 @@ export function record(s, item, ok) {
       recent = [];
     }
   }
-  n.stats[item.skill] = { diff, recent };
+  const levelEvidence = { ...(st.levelEvidence || {}) };
+  const level = item.level || "A1";
+  const levelStats = levelEvidence[level] || { attempts: 0, correct: 0 };
+  levelEvidence[level] = { attempts: levelStats.attempts + 1, correct: levelStats.correct + (ok ? 1 : 0) };
+  n.stats[item.skill] = { diff, recent, attempts: (st.attempts || 0) + 1, correct: (st.correct || 0) + (ok ? 1 : 0), levelEvidence };
 
   // Mistake notebook
   const m = n.mistakes[item.id];

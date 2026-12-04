@@ -28,7 +28,9 @@ export function buildSummary(s, scopes) {
       passed: Object.keys(s.passed),
       learned: Object.keys(s.learned),
       rounds: s.rounds || {},
-      skills: Object.fromEntries(Object.entries(s.stats).map(([k, v]) => [k, v.diff])),
+      // Preserve proficiency evidence for the teacher. `diff` remains an
+      // internal adaptive value and is no longer shown as CEFR stars.
+      skills: s.stats,
       exams: (s.exams || []).slice(0, 8),
     };
   }

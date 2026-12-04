@@ -156,6 +156,13 @@ button:focus-visible, input:focus-visible { outline: 0; box-shadow: 0 0 0 3px co
 .skills .linkish { margin-top: 11px; }
 .rest-card .days { margin-top: 8px; }
 .compact-settings { margin-top: 20px; }
+.roadmap-card { margin-top: 18px; }
+.roadmap-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.roadmap-level { display: grid; gap: 4px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--card) 78%, var(--bg)); opacity: .72; }
+.roadmap-level.ready { opacity: 1; border-color: var(--pri); }
+.roadmap-level b { font-size: 12px; }
+.roadmap-level small { color: var(--mut); font-size: 10px; line-height: 1.35; }
+@media (max-width: 900px) { .roadmap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .profile-page { max-width: 1250px; margin: 0 auto; }
 .profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px; align-items: start; }
 .profile-hero { overflow: hidden; background: var(--card); border: 2px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }

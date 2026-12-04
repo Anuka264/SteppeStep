@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { UNITS } from "../lib/concepts";
+import { AVAILABLE_UNITS, UNIT_STATUS, UNITS } from "../lib/concepts";
 import { SKILL_MN } from "../lib/questions";
+import { skillDisplay } from "../lib/mastery";
 import { dstr } from "../lib/store";
 import * as cloud from "../lib/cloud";
 import { ProfileDetails } from "./Account";
@@ -57,9 +58,9 @@ function Student({ l, onRemove }) {
           <div className="teacher-panel-title"><h3>Явц</h3><span>🗺️</span></div>
           {sc ? (
             <>
-              <p className="muted progress-total">{passed.length} / {UNITS.length} хичээл давсан</p>
-              <div className="teacher-level-grid">{groups.map((group) => { const passedInLevel = group.units.filter((u) => passed.includes(u.id)).length; return <details className="teacher-level" key={group.level} open={group.level === "A1"}><summary><span className={"level-badge level-" + group.level.toLowerCase()}>{LEVEL_MARKS[group.level]} {group.level}</span><b>{LEVEL_LABELS[group.level]}</b><small>{passedInLevel} / {group.units.length}</small></summary><div className="teacher-unit-list">{group.units.map((u) => <span key={u.id}>{passed.includes(u.id) ? "✅" : sc.rounds?.[u.id] ? "🔄" : learned.includes(u.id) ? "📖" : "▫️"} {u.title}</span>)}</div></details>; })}</div>
-              <div className="teacher-skills">{Object.keys(SKILL_MN).filter((k) => sc.skills?.[k]).map((k) => <span key={k}>{SKILL_MN[k]}: <b>{"★".repeat(sc.skills[k])}{"☆".repeat(3 - sc.skills[k])}</b></span>)}</div>
+              <p className="muted progress-total">{passed.filter((id) => AVAILABLE_UNITS.some((u) => u.id === id)).length} / {AVAILABLE_UNITS.length} шалгасан хичээл давсан · {UNITS.length - AVAILABLE_UNITS.length} хичээл удахгүй</p>
+              <div className="teacher-level-grid">{groups.map((group) => { const passedInLevel = group.units.filter((u) => passed.includes(u.id)).length; const availableInLevel = group.units.filter((u) => u.status === "reviewed").length; return <details className="teacher-level" key={group.level} open={group.level === "A1"}><summary><span className={"level-badge level-" + group.level.toLowerCase()}>{LEVEL_MARKS[group.level]} {group.level}</span><b>{LEVEL_LABELS[group.level]}</b><small>{availableInLevel ? `${passedInLevel} / ${availableInLevel}` : UNIT_STATUS.coming_soon}</small></summary><div className="teacher-unit-list">{group.units.map((u) => <span key={u.id}>{u.status !== "reviewed" ? "🔒" : passed.includes(u.id) ? "✅" : sc.rounds?.[u.id] ? "🔄" : learned.includes(u.id) ? "📖" : "▫️"} {u.title}{u.status !== "reviewed" ? " · Удахгүй" : ""}</span>)}</div></details>; })}</div>
+              <div className="teacher-skills">{Object.keys(SKILL_MN).filter((k) => sc.skills?.[k]).map((k) => <span key={k}>{SKILL_MN[k]}: <b>{skillDisplay(sc.skills[k])}</b></span>)}</div>
             </>
           ) : NOT_SHARED}
           </section>

@@ -1,6 +1,6 @@
 # SteppeStep
 
-SteppeStep is an English-learning PWA designed for Mongolian-speaking learners who need an accessible, guided alternative to paid or limited local practice options. It supports a structured A1 to C2 learning journey and is deployed publicly at https://steppestep.onrender.com.
+SteppeStep is a Mongolian-first English-learning PWA designed for learners who need an accessible, guided alternative to paid or limited local practice options. The learning path currently exposes the reviewed A1 content and keeps A2–C2 as an honest roadmap while those levels are being expanded with richer reading, listening, writing, and AI-feedback activities. It is deployed publicly at https://steppestep.onrender.com.
 
 ## DevOps workflow
 
@@ -47,7 +47,17 @@ Additional Redirect URL: https://steppestep.onrender.com/**
 
 The local redirect `http://localhost:5173/**` may remain for local development. The local Docker smoke-test address `http://localhost:18080` is accessible only from the machine running the container; the Render address is the public website.
 
-Authenticated desktop views use an 80% application scale so the first signed-in screen and its supporting panels fit comfortably on screen. The login screen remains at normal scale, and the responsive layout stays unchanged on smaller devices.
+Authenticated desktop views and the login screen use an 80% application scale so the first screen and its supporting panels fit comfortably on screen. The responsive layout stays unchanged on smaller devices.
+
+## Curriculum status
+
+The curriculum checker verifies lexical order, duplicate sentences, Mongolian translations, unique answer targets, and grammar metadata. It does not certify CEFR difficulty by itself. Each lesson therefore carries a presentation status:
+
+- `reviewed`: available in the student path (currently A1).
+- `draft`: retained for development and teacher inspection.
+- `coming_soon`: shown as a roadmap item but not presented as completed student content (currently A2–C2).
+
+Adaptive question difficulty is stored separately from proficiency evidence. A student’s skill label is promoted only after repeated evidence at that CEFR band; the old one-to-three-star difficulty value is not used as a level claim.
 
 To release a change, push it to `main`:
 

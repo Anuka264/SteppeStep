@@ -60,5 +60,14 @@ for (const [i, u] of UNITS.entries()) {
   words += w; sents += s;
 }
 console.log(`\nTotal: ${UNITS.length} lessons, ${words} words, ${sents} sentences.`);
+const levels = ["A1", "A2", "B1", "B2", "C1", "C2"];
+console.log("\nAvailability and task-shape report:");
+for (const level of levels) {
+  const units = UNITS.filter((u) => u.level === level);
+  const reviewed = units.filter((u) => u.level === "A1").length;
+  const richerTasks = units.filter((u) => u.contentMode && u.contentMode !== "micro").length;
+  console.log(`  ${level}: ${reviewed}/${units.length} available, ${richerTasks} passage/production lessons`);
+}
+console.log("  Note: teach-first checks lexical order; it does not certify CEFR difficulty.");
 console.log(problems ? `\n${problems} problem(s) found - fix them above.` : "\n✓ Teach-first rule holds: no sentence uses a word that was not taught.");
 process.exit(problems ? 1 : 0);

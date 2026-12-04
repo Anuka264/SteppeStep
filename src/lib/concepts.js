@@ -1,5 +1,10 @@
 import { LETTERS, UNITS as RAW } from "../data/curriculum";
 
+export const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+export const LEVEL_LABELS = { A1: "Эхлэгч", A2: "Анхан дунд", B1: "Дунд", B2: "Дундаас дээш", C1: "Ахисан", C2: "Мэргэжлийн" };
+export const LEVEL_BADGES = { A1: "🌱", A2: "🌸", B1: "⚔️", B2: "🔥", C1: "⚡", C2: "👑" };
+export const UNIT_STATUS = { reviewed: "Шалгасан", draft: "Ноорог", coming_soon: "Удахгүй" };
+
 // C: every teachable thing (letter, word, sentence, grammar gap) by id.
 export const C = {};
 // EX: word id -> the example sentence taught together with that word
@@ -42,5 +47,14 @@ export const UNITS = RAW.map((u) => {
     (u.sents || []).forEach(([en, mn, target]) => add(sent(en, mn, target)));
     (u.gaps || []).forEach(([q, a, opts, tip], n) => add({ id: "G:" + u.id + n, type: "gap", q, a, opts, tip }));
   }
-  return { ...u, ...tags, ids };
+  return { ...u, ...tags, ids, status: u.status || (u.level === "A1" ? "reviewed" : "coming_soon") };
 });
+
+export const AVAILABLE_UNITS = UNITS.filter((unit) => unit.status === "reviewed");
+export const ROADMAP_LEVELS = LEVELS.map((level) => ({
+  level,
+  label: LEVEL_LABELS[level],
+  badge: LEVEL_BADGES[level],
+  units: UNITS.filter((unit) => unit.level === level),
+  available: UNITS.filter((unit) => unit.level === level && unit.status === "reviewed"),
+}));
