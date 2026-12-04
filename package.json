@@ -13,7 +13,8 @@
     "vocabulary:check": "node scripts/check-vocabulary.mjs",
     "vocabulary:build": "node scripts/build-vocabulary.mjs",
     "vocabulary:review": "node scripts/review-vocabulary.mjs",
-    "readings:check": "node scripts/check-readings.mjs"
+    "readings:check": "node scripts/check-readings.mjs",
+    "release:readiness": "node scripts/release-readiness.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

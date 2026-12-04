@@ -69,6 +69,7 @@ npm run vocabulary:check -- data/vocabulary.csv
 npm run vocabulary:build       # creates the app-readable JSON catalog
 npm run vocabulary:review -- data/vocabulary.csv --level=A2
 npm run readings:check         # validates passage metadata and vocabulary links
+npm run release:readiness      # reports which levels are safe to unlock
 ```
 
 The template is `data/vocabulary-template.csv`. Mark a row `reviewed` only
