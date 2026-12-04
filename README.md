@@ -2,6 +2,8 @@
 
 SteppeStep is a Mongolian-first English-learning PWA designed for learners who need an accessible, guided alternative to paid or limited local practice options. The learning path currently exposes the reviewed A1 content and keeps A2–C2 as an honest roadmap while those levels are being expanded with richer reading, listening, writing, and AI-feedback activities. It is deployed publicly at https://steppestep.onrender.com.
 
+The project requires Node.js 22 or newer for the current Vite/Rolldown production build.
+
 ## DevOps workflow
 
 This project includes two lightweight DevOps tools:
