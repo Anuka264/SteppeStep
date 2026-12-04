@@ -149,11 +149,13 @@ button:focus-visible, input:focus-visible { outline: 0; box-shadow: 0 0 0 3px co
 .reading-option.locked { opacity: .62; cursor: not-allowed; }
 .reading-option b { font-size: 13px; }
 .reading-option small { color: var(--mut); font-size: 11px; }
+.reading-option .reading-history { color: var(--pri); font-weight: 800; }
 .reading-option .level-badge { margin: 0; width: fit-content; }
 .reading-main { min-width: 0; }
 .reading-hero { background: linear-gradient(125deg, #2359ad, #6f70db 58%, #a185e8); color: white; }
 .reading-hero h2 { margin: 12px 0 2px; font-size: clamp(24px, 4vw, 38px); }
 .reading-hero .muted { color: rgba(255,255,255,.78); }
+.reading-progress-summary { margin: 14px 0 0; color: rgba(255,255,255,.86); font-size: 12px; font-weight: 800; }
 .reading-copy { font-size: clamp(20px, 2.6vw, 30px); line-height: 1.75; }
 .gloss-word { display: inline; padding: 0 2px; border-bottom: 2px dotted var(--pri); color: inherit; font: inherit; }
 .gloss-word.on { color: var(--pri); background: color-mix(in srgb, var(--pri) 12%, transparent); }

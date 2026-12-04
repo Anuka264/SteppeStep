@@ -356,7 +356,7 @@ export default function App() {
       {view === "flashcards" && <Flashcards s={s} onChange={update} onBack={() => setView("home")} />}
       {view === "games" && <Games s={s} onScore={(ok) => update((previous) => recordGame(previous, ok))} onComplete={() => update((previous) => completeGame(previous))} onBack={() => setView("home")} />}
       {view === "tutor" && <Tutor state={s} onChange={update} onBack={() => setView("home")} />}
-      {view === "reading" && <Reading onChange={update} onBack={() => setView("home")} />}
+      {view === "reading" && <Reading state={s} onChange={update} onBack={() => setView("home")} />}
       {view === "exam" && <Exam state={s} items={examItems} onChange={update} onBack={() => setView("home")} onStart={startExam} onFinish={finishExam} />}
       </Suspense>
       </section>
