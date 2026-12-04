@@ -78,6 +78,8 @@ const corrections = {
   nervous: "сандарсан / сандарч буй",
   property: "өмч / өмч хөрөнгө / эд хөрөнгө / үл хөдлөх хөрөнгө / шинж чанар",
   triangle: "гурвалжин",
+  commercial: "арилжааны / арилжаа",
+  diet: "хоолны дэглэм / хоол хүнс",
 };
 
 function parseCsv(text) {
