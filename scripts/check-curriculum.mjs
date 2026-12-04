@@ -1,5 +1,6 @@
 // npm run check  ->  verifies the "teach first" rule and prints how much content exists.
 import { LETTERS, UNITS, NAMES } from "../src/data/curriculum.js";
+import { READINGS } from "../src/data/readings.js";
 
 const tokens = (t) => t.toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean);
 const taught = new Set(NAMES.map((n) => n.toLowerCase()));
@@ -69,5 +70,6 @@ for (const level of levels) {
   console.log(`  ${level}: ${reviewed}/${units.length} available, ${richerTasks} passage/production lessons`);
 }
 console.log("  Note: teach-first checks lexical order; it does not certify CEFR difficulty.");
+console.log(`  Graded readings: ${READINGS.length} (${[...new Set(READINGS.map((reading) => reading.level))].join(", ") || "none"})`);
 console.log(problems ? `\n${problems} problem(s) found - fix them above.` : "\n✓ Teach-first rule holds: no sentence uses a word that was not taught.");
 process.exit(problems ? 1 : 0);

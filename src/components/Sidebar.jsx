@@ -3,6 +3,7 @@ import Mascot from "./Mascot";
 const items = [
   { id: "home", icon: "🏠", label: "Нүүр" },
   { id: "flashcards", icon: "🗂️", label: "Flashcards" },
+  { id: "reading", icon: "📖", label: "Унших" },
   { id: "games", icon: "🎮", label: "Тоглоомууд" },
   { id: "tutor", icon: "🤖", label: "AI багш" },
   { id: "exam", icon: "📝", label: "7 хоногийн шалгалт" },

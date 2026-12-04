@@ -73,6 +73,12 @@ after its Mongolian gloss, frequency band, and bilingual example have been
 checked. The app tracks each lemma as `seen`, `recalled`, or `used`; encountering
 a word in a passage does not automatically count it as mastered.
 
+The first graded-reading pilot is available from the student sidebar. It
+records passage exposure, provides clickable Mongolian glosses, and checks
+comprehension without promoting every encountered word to mastered
+vocabulary. Additional level-specific passages can be added to
+`src/data/readings.js` using the same structure.
+
 To release a change, push it to `main`:
 
 ```bash

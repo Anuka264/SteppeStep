@@ -27,6 +27,7 @@ export const fresh = () => ({
   passed: {}, // unitId: true once the unit practice was passed
   stats: {}, // per skill: adaptive diff plus evidence for displayed proficiency
   vocabulary: {}, // lemma id -> { seen, recalled, used }
+  readingProgress: {}, // passage id -> { reads, attempts, bestScore }
   mistakes: {}, // question key: { box, due }
   restDays: [], // weekday numbers (0 = Sunday) that never break a streak
   freezes: 0,
@@ -254,6 +255,20 @@ export function recordFlashcard(s, id, known) {
     flashcards: cards,
     vocabulary: updateVocabulary(s.vocabulary, id, known ? "recalled" : "seen"),
   };
+}
+
+export function recordReading(s, passageId, wordIds = [], score = null, total = 0) {
+  let vocabulary = s.vocabulary || {};
+  wordIds.forEach((id) => { vocabulary = updateVocabulary(vocabulary, id, "seen"); });
+  const previous = s.readingProgress?.[passageId] || { reads: 0, attempts: 0, bestScore: 0 };
+  const progress = {
+    ...previous,
+    reads: previous.reads + (score === null ? 1 : 0),
+    attempts: previous.attempts + (score === null ? 0 : 1),
+    bestScore: score === null ? previous.bestScore : Math.max(previous.bestScore || 0, score),
+    total: total || previous.total || 0,
+  };
+  return { ...s, vocabulary, readingProgress: { ...(s.readingProgress || {}), [passageId]: progress } };
 }
 
 export function recordExam(s, result) {
