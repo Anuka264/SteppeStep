@@ -2,20 +2,53 @@ import { readFileSync } from "node:fs";
 
 const candidateFile = "data/review/a2-candidate-lemmas.csv";
 const vocabularyFile = "data/vocabulary.csv";
-const rows = readFileSync(candidateFile, "utf8").trim().split(/\r?\n/).slice(1);
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"' && quoted && text[i + 1] === '"') { cell += '"'; i += 1; continue; }
+    if (ch === '"') { quoted = !quoted; continue; }
+    if (ch === "," && !quoted) { row.push(cell); cell = ""; continue; }
+    if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && text[i + 1] === "\n") i += 1;
+      row.push(cell); cell = "";
+      if (row.some((value) => value.trim())) rows.push(row);
+      row = [];
+      continue;
+    }
+    cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+const parsed = parseCsv(readFileSync(candidateFile, "utf8"));
+const header = parsed.shift() || [];
+const index = Object.fromEntries(header.map((name, i) => [name, i]));
+const rows = parsed;
 const catalogIds = new Set(readFileSync(vocabularyFile, "utf8").split(/\r?\n/).map((line) => line.match(/^"([^"]+)"/)?.[1]).filter(Boolean));
 const ids = new Set();
 let errors = 0;
 for (const [n, line] of rows.entries()) {
-  const fields = line.match(/^"([^"]+)","([^"]+)","([^"]+)","([^"]+)","([^"]*)","([^"]*)","([^"]*)","([^"]*)","([^"]+)"$/);
-  if (!fields) { console.log(`✗ line ${n + 2}: invalid candidate row`); errors += 1; continue; }
-  const [, id, lemma, sense, level, gloss, frequency, exampleEn, exampleMn, status] = fields;
+  const value = (name) => String(line[index[name]] || "").trim();
+  const id = value("id");
+  const lemma = value("lemma");
+  const sense = value("sense");
+  const level = value("cefr_band");
+  const gloss = value("mongolian_gloss");
+  const frequency = value("frequency_band");
+  const exampleEn = value("example_en");
+  const exampleMn = value("example_mn");
+  const status = value("review_status");
+  if (!id || !lemma) { console.log(`✗ line ${n + 2}: invalid candidate row`); errors += 1; continue; }
   if (ids.has(id)) { console.log(`✗ line ${n + 2}: duplicate candidate id ${id}`); errors += 1; }
-  if (catalogIds.has(id)) { console.log(`✗ line ${n + 2}: candidate overlaps catalog id ${id}`); errors += 1; }
-  if (!lemma || !sense || level !== "A2" || status !== "needs_translation") { console.log(`✗ line ${n + 2}: invalid candidate metadata for ${id}`); errors += 1; }
-  if (gloss || frequency || exampleEn || exampleMn) { console.log(`✗ line ${n + 2}: untranslated candidate ${id} should keep review fields blank`); errors += 1; }
+  if (!lemma || !sense || level !== "A2" || !["needs_translation", "imported_draft"].includes(status)) { console.log(`✗ line ${n + 2}: invalid candidate metadata for ${id}`); errors += 1; }
+  if (status === "needs_translation" && (catalogIds.has(id) || gloss || frequency || exampleEn || exampleMn)) { console.log(`✗ line ${n + 2}: untranslated candidate ${id} must be blank and outside the catalog`); errors += 1; }
+  if (status === "imported_draft" && (!catalogIds.has(id) || !gloss)) { console.log(`✗ line ${n + 2}: imported draft ${id} must have a gloss and catalog row`); errors += 1; }
   ids.add(id);
 }
-console.log(`${rows.length} untranslated A2 candidates checked.`);
+console.log(`${rows.length} A2 candidate rows checked.`);
 if (errors) { console.log(`${errors} problem(s) found.`); process.exit(1); }
-console.log("✓ Candidate IDs are unique and do not overlap the app catalog.");
+console.log("✓ Candidate IDs are unique; pending rows stay outside the catalog and imported drafts match it.");

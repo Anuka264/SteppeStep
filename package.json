@@ -16,6 +16,7 @@
     "vocabulary:add-a2": "node scripts/add-a2-candidates.mjs",
     "vocabulary:migrate-a2": "node scripts/migrate-a2-candidates.mjs",
     "vocabulary:check-a2-candidates": "node scripts/check-a2-candidates.mjs",
+    "vocabulary:translate-a2": "node scripts/translate-and-import-a2.mjs",
     "readings:check": "node scripts/check-readings.mjs",
     "release:readiness": "node scripts/release-readiness.mjs"
   },

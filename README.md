@@ -81,7 +81,9 @@ Untranslated A2 candidates are kept separately in
 `data/review/a2-candidate-lemmas.csv`; they are not part of the app catalog
 until Mongolian translations and examples are supplied. Verify that candidate
 IDs are unique and separate from the catalog with
-`npm run vocabulary:check-a2-candidates`.
+`npm run vocabulary:check-a2-candidates`. To create machine-translated draft
+glosses and import them into the catalog, run
+`npm run vocabulary:translate-a2`; those rows still require human review.
 
 Use `vocabulary:review` to see the release queue by CEFR level. It reports rows
 that still need a Mongolian gloss, frequency band, and bilingual examples; it
