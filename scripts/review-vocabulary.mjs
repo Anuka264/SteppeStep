@@ -41,7 +41,10 @@ const missingForReview = (row) => [
   ["frequency band", "frequency_band"],
   ["English example", "example_en"],
   ["Mongolian example", "example_mn"],
-].filter(([, column]) => !value(row, column)).map(([label]) => label);
+].filter(([, column]) => {
+  const current = value(row, column);
+  return !current || current.includes("[МОНГОЛ") || current.includes("[REVIEW");
+}).map(([label]) => label);
 
 const counts = Object.fromEntries(levels.map((level) => [level, { total: 0, reviewed: 0, draft: 0, comingSoon: 0, needsReview: 0 }]));
 for (const row of selected) {
