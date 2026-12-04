@@ -63,4 +63,36 @@ export const READINGS = [
       { q: "Where will they stay if it rains?", options: ["At home", "At school", "In a shop"], answer: "At home" },
     ],
   },
+  {
+    id: "b1-learning-project",
+    level: "B1",
+    status: "coming_soon",
+    title: "A learning project",
+    subtitle: "Present perfect and experience · coming soon",
+    text: "Nara has completed a small project about local stories. She has explored several interviews, tried a new recording tool, and improved the questions after each conversation. The project has given her useful experience.",
+    wordIds: ["W:completed", "W:project", "W:explored", "W:tried", "W:improved", "W:questions", "W:conversation", "W:useful", "W:experience"],
+    glossary: {
+      completed: "гүйцэтгэсэн", project: "төсөл", explored: "судалсан", tried: "оролдсон", improved: "сайжруулсан", questions: "асуултууд", conversation: "яриа", useful: "хэрэгтэй", experience: "туршлага",
+    },
+    questions: [
+      { q: "What has Nara completed?", options: ["A project", "A book", "A trip"], answer: "A project" },
+      { q: "What did she improve?", options: ["The questions", "The weather", "The bridge"], answer: "The questions" },
+    ],
+  },
+  {
+    id: "b1-bridge-story",
+    level: "B1",
+    status: "coming_soon",
+    title: "The bridge near us",
+    subtitle: "Relative clauses and passive voice · coming soon",
+    text: "Our neighbor lives near a bridge that was built last year. The bridge is useful for people who travel to the hospital. It was designed carefully, so families can arrive safely in every season.",
+    wordIds: ["W:neighbor", "W:bridge", "W:built", "W:useful", "W:people", "W:travel", "W:hospital", "W:designed", "W:carefully", "W:families", "W:arrive", "W:safely", "W:season"],
+    glossary: {
+      neighbor: "хөрш", bridge: "гүүр", built: "баригдсан", useful: "хэрэгтэй", people: "хүмүүс", travel: "аялах", hospital: "эмнэлэг", designed: "зураг төсөл гаргасан", carefully: "болгоомжтойгоор", families: "гэр бүлүүд", arrive: "ирэх", safely: "аюулгүйгээр", season: "улирал",
+    },
+    questions: [
+      { q: "Who uses the bridge?", options: ["People going to the hospital", "Only teachers", "Only drivers"], answer: "People going to the hospital" },
+      { q: "When was the bridge built?", options: ["Last year", "Yesterday", "Next year"], answer: "Last year" },
+    ],
+  },
 ];
