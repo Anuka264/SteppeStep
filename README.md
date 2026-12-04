@@ -66,12 +66,17 @@ current curriculum seed, review it in a spreadsheet, then validate it:
 ```bash
 npm run vocabulary:export       # creates data/vocabulary.csv
 npm run vocabulary:check -- data/vocabulary.csv
+npm run vocabulary:build       # creates the app-readable JSON catalog
 ```
 
 The template is `data/vocabulary-template.csv`. Mark a row `reviewed` only
 after its Mongolian gloss, frequency band, and bilingual example have been
 checked. The app tracks each lemma as `seen`, `recalled`, or `used`; encountering
 a word in a passage does not automatically count it as mastered.
+
+`data/vocabulary.csv` remains the source of truth. The build command converts
+it to `src/data/generated/vocabulary.json` for fast browser lookups; generated
+data should be rebuilt after each CSV review rather than edited by hand.
 
 The first graded-reading pilot is available from the student sidebar. It
 records passage exposure, provides clickable Mongolian glosses, and checks
