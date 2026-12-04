@@ -67,12 +67,17 @@ current curriculum seed, review it in a spreadsheet, then validate it:
 npm run vocabulary:export       # creates data/vocabulary.csv
 npm run vocabulary:check -- data/vocabulary.csv
 npm run vocabulary:build       # creates the app-readable JSON catalog
+npm run vocabulary:review -- data/vocabulary.csv --level=A2
 ```
 
 The template is `data/vocabulary-template.csv`. Mark a row `reviewed` only
 after its Mongolian gloss, frequency band, and bilingual example have been
 checked. The app tracks each lemma as `seen`, `recalled`, or `used`; encountering
 a word in a passage does not automatically count it as mastered.
+
+Use `vocabulary:review` to see the release queue by CEFR level. It reports rows
+that still need a Mongolian gloss, frequency band, and bilingual examples; it
+does not mark anything reviewed automatically.
 
 `data/vocabulary.csv` remains the source of truth. The build command converts
 it to `src/data/generated/vocabulary.json` for fast browser lookups; generated
