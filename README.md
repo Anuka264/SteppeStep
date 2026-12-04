@@ -79,7 +79,8 @@ a word in a passage does not automatically count it as mastered.
 
 Use `vocabulary:review` to see the release queue by CEFR level. It reports rows
 that still need a Mongolian gloss, frequency band, and bilingual examples; it
-does not mark anything reviewed automatically.
+does not mark anything reviewed automatically. Add `--output=data/review/a2.csv`
+to create a spreadsheet-ready batch without changing the source catalog.
 
 `data/vocabulary.csv` remains the source of truth. The build command converts
 it to `src/data/generated/vocabulary.json` for fast browser lookups; generated

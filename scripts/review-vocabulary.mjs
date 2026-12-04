@@ -1,7 +1,9 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
 const file = process.argv[2] || "data/vocabulary.csv";
 const requestedLevel = process.argv.find((arg) => arg.startsWith("--level="))?.split("=")[1];
+const outputPath = process.argv.find((arg) => arg.startsWith("--output="))?.split("=").slice(1).join("=");
 
 function parseCsv(text) {
   const rows = [];
@@ -62,6 +64,12 @@ for (const level of levels) {
 }
 
 const queue = selected.filter((row) => value(row, "review_status") !== "reviewed");
+if (outputPath) {
+  const escape = (cell) => `"${String(cell || "").replaceAll('"', '""')}"`;
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, [header, ...queue].map((row) => row.map(escape).join(",")).join("\n") + "\n");
+  console.log(`\nWrote ${queue.length} review rows to ${outputPath}.`);
+}
 if (!queue.length) {
   console.log("\nNo unreleased rows remain in this selection.");
 } else {
