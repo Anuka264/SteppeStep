@@ -1,4 +1,4 @@
-id,lemma,part_of_speech,mongolian_gloss,sense,sense_key,usage_note,cefr_band,frequency_band,example_en,example_mn,collocations,review_status
-hello,hello,interjection,сайн уу,greeting,greeting,,A1,high,"Hello, Bat!","Сайн уу, Бат!","say hello",reviewed
-decision,decision,noun,шийдвэр,choice made after thinking,choice,,B1,high,"She made an important decision.","Тэр чухал шийдвэр гаргасан.","make a decision",draft
-coherent,coherent,adjective,уялдаатай,logical and connected,logical-argument,,C2,low,"His explanation was coherent.","Түүний тайлбар уялдаатай байсан.","coherent argument",draft
+id,lemma,base_lemma,part_of_speech,mongolian_gloss,sense,sense_key,usage_note,cefr_band,frequency_band,example_en,example_mn,collocations,review_status
+hello,hello,,interjection,сайн уу,greeting,greeting,,A1,high,"Hello, Bat!","Сайн уу, Бат!","say hello",reviewed
+decision,decision,,noun,шийдвэр,choice made after thinking,choice,,B1,high,"She made an important decision.","Тэр чухал шийдвэр гаргасан.","make a decision",draft
+coherent,coherent,,adjective,уялдаатай,logical and connected,logical-argument,,C2,low,"His explanation was coherent.","Түүний тайлбар уялдаатай байсан.","coherent argument",draft

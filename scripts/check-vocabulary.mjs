@@ -20,7 +20,7 @@ for (let i = 0; i < text.length; i += 1) {
 }
 if (cell || row.length) { row.push(cell); rows.push(row); }
 
-const required = ["id", "lemma", "part_of_speech", "mongolian_gloss", "sense", "sense_key", "usage_note", "cefr_band", "frequency_band", "example_en", "example_mn", "collocations", "review_status"];
+const required = ["id", "lemma", "base_lemma", "part_of_speech", "mongolian_gloss", "sense", "sense_key", "usage_note", "cefr_band", "frequency_band", "example_en", "example_mn", "collocations", "review_status"];
 const header = rows.shift() || [];
 const index = Object.fromEntries(header.map((name, i) => [name, i]));
 const missing = required.filter((name) => index[name] === undefined);
@@ -29,7 +29,7 @@ if (missing.length) throw new Error(`Missing columns: ${missing.join(", ")}`);
 const levels = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
 const statuses = new Set(["reviewed", "draft", "coming_soon"]);
 const ids = new Set();
-const lemmas = new Set();
+const lemmaSenses = new Set();
 let errors = 0;
 const value = (r, name) => String(r[index[name]] || "").trim();
 for (const [n, r] of rows.entries()) {
@@ -47,8 +47,12 @@ for (const [n, r] of rows.entries()) {
     console.log(`✗ line ${line}: multi-meaning reviewed rows require a usage_note`); errors += 1;
   }
   if (ids.has(id)) { console.log(`✗ line ${line}: duplicate id ${id}`); errors += 1; }
-  if (lemmas.has(lemma.toLowerCase())) { console.log(`✗ line ${line}: duplicate lemma ${lemma}`); errors += 1; }
-  ids.add(id); lemmas.add(lemma.toLowerCase());
+  const senseKey = value(r, "sense_key");
+  const baseLemma = value(r, "base_lemma");
+  if (baseLemma && !/^[a-z][a-z-]*$/.test(baseLemma)) { console.log(`✗ line ${line}: invalid base_lemma ${baseLemma}`); errors += 1; }
+  const lemmaSense = `${lemma.toLowerCase()}|${senseKey}`;
+  if (lemmaSenses.has(lemmaSense)) { console.log(`✗ line ${line}: duplicate lemma/sense ${lemma} / ${senseKey || "(blank)"}`); errors += 1; }
+  ids.add(id); lemmaSenses.add(lemmaSense);
   if (!levels.has(value(r, "cefr_band"))) { console.log(`✗ line ${line}: invalid cefr_band`); errors += 1; }
   if (!statuses.has(value(r, "review_status"))) { console.log(`✗ line ${line}: invalid review_status`); errors += 1; }
 }

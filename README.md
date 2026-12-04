@@ -70,6 +70,8 @@ npm run vocabulary:build       # creates the app-readable JSON catalog
 npm run vocabulary:review -- data/vocabulary.csv --level=A2
 npm run vocabulary:review-a2-senses # creates data/review/a2-sense-review.csv
 npm run vocabulary:add-sense-fields # one-time migration for context-aware meanings
+npm run vocabulary:split-a2-senses  # splits approved polysemy into stable IDs
+npm run vocabulary:add-form-links   # links grammar forms such as took -> take
 npm run readings:check         # validates passage metadata and vocabulary links
 npm run release:readiness      # reports which levels are safe to unlock
 ```
@@ -79,6 +81,10 @@ after its Mongolian gloss, sense key, frequency band, and bilingual example have
 been checked. `sense_key` identifies the intended meaning for the lesson (for
 example, `cost-as-price` versus `cost-as-expense`); `usage_note` records the
 context or grammar constraint when a lemma has more than one Mongolian gloss.
+Polysemous A2 entries are split into stable sense IDs while retaining the
+original surface ID for existing lesson references. Grammar-specific forms
+such as `took` and `studies` retain their surface form but point to a
+`base_lemma` so they are not mistaken for separate vocabulary lemmas.
 The app tracks each lemma as `seen`, `recalled`, or `used`; encountering
 a word in a passage does not automatically count it as mastered.
 

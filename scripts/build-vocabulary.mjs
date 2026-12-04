@@ -46,7 +46,7 @@ const rows = parseCsv(readFileSync(input, "utf8"));
 const header = rows.shift() || [];
 const index = Object.fromEntries(header.map((name, i) => [name, i]));
 const required = [
-  "id", "lemma", "part_of_speech", "mongolian_gloss", "sense", "sense_key", "usage_note", "cefr_band",
+  "id", "lemma", "base_lemma", "part_of_speech", "mongolian_gloss", "sense", "sense_key", "usage_note", "cefr_band",
   "frequency_band", "example_en", "example_mn", "collocations", "review_status",
 ];
 const missing = required.filter((name) => index[name] === undefined);
@@ -56,6 +56,7 @@ const value = (row, name) => String(row[index[name]] || "").trim();
 const entries = rows.map((row) => ({
   id: value(row, "id"),
   lemma: value(row, "lemma"),
+  baseLemma: value(row, "base_lemma"),
   partOfSpeech: value(row, "part_of_speech"),
   mongolian: value(row, "mongolian_gloss"),
   sense: value(row, "sense"),

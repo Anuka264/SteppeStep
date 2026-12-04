@@ -64,7 +64,7 @@ async function worker() {
     const lemma = value(row, "lemma");
     const currentGloss = value(row, "mongolian_gloss");
     if (currentGloss && currentGloss !== "[МОНГОЛ ОРЧУУЛГА ШАЛГАХ]") {
-      if (!existingIds.has(id)) additions.push([id, lemma, "word", currentGloss, value(row, "sense"), value(row, "sense_key"), value(row, "usage_note"), "A2", "", "", "", "", "draft"]);
+      if (!existingIds.has(id)) additions.push([id, lemma, "", "word", currentGloss, value(row, "sense"), value(row, "sense_key"), value(row, "usage_note"), "A2", "", "", "", "", "draft"]);
       skipped += 1;
       continue;
     }
@@ -75,7 +75,7 @@ async function worker() {
     translated += 1;
     if (!existingIds.has(id)) {
       existingIds.add(id);
-      additions.push([id, lemma, "word", gloss, value(row, "sense"), value(row, "sense_key"), value(row, "usage_note"), "A2", "", "", "", "", "draft"]);
+      additions.push([id, lemma, "", "word", gloss, value(row, "sense"), value(row, "sense_key"), value(row, "usage_note"), "A2", "", "", "", "", "draft"]);
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }

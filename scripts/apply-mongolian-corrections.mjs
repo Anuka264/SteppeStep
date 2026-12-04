@@ -119,11 +119,11 @@ function updateFile(file, requiredHeader, updater) {
   return { header, rows, index, ids };
 }
 
-const main = updateFile(vocabularyFile, ["id", "lemma", "part_of_speech", "mongolian_gloss", "sense", "sense_key", "usage_note", "cefr_band", "frequency_band", "example_en", "example_mn", "collocations", "review_status"], (row, index) => {
+const main = updateFile(vocabularyFile, ["id", "lemma", "base_lemma", "part_of_speech", "mongolian_gloss", "sense", "sense_key", "usage_note", "cefr_band", "frequency_band", "example_en", "example_mn", "collocations", "review_status"], (row, index) => {
   const lemma = String(row[index.lemma] || "").toLowerCase();
   if (corrections[lemma]) row[index.mongolian_gloss] = corrections[lemma];
 });
-if (!main.ids.has("W:capable")) main.rows.push(["W:capable", "capable", "word", corrections.capable, "a2-candidate", "", "", "A2", "", "", "", "", "draft"]);
+if (!main.ids.has("W:capable")) main.rows.push(["W:capable", "capable", "", "word", corrections.capable, "a2-candidate", "", "", "A2", "", "", "", "", "draft"]);
 writeFileSync(vocabularyFile, [main.header, ...main.rows].map((row) => row.map(quote).join(",")).join("\n") + "\n");
 
 const candidate = updateFile(candidateFile, ["id", "lemma", "sense", "sense_key", "usage_note", "cefr_band", "mongolian_gloss", "frequency_band", "example_en", "example_mn", "review_status"], (row, index) => {

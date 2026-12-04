@@ -19,6 +19,8 @@
     "vocabulary:check-a2-candidates": "node scripts/check-a2-candidates.mjs",
     "vocabulary:translate-a2": "node scripts/translate-and-import-a2.mjs",
     "vocabulary:add-sense-fields": "node scripts/add-sense-fields.mjs",
+    "vocabulary:add-form-links": "node scripts/add-form-links.mjs",
+    "vocabulary:split-a2-senses": "node scripts/split-a2-senses.mjs",
     "readings:check": "node scripts/check-readings.mjs",
     "release:readiness": "node scripts/release-readiness.mjs"
   },
