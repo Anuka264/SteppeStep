@@ -68,13 +68,17 @@ npm run vocabulary:export       # creates data/vocabulary.csv
 npm run vocabulary:check -- data/vocabulary.csv
 npm run vocabulary:build       # creates the app-readable JSON catalog
 npm run vocabulary:review -- data/vocabulary.csv --level=A2
+npm run vocabulary:add-sense-fields # one-time migration for context-aware meanings
 npm run readings:check         # validates passage metadata and vocabulary links
 npm run release:readiness      # reports which levels are safe to unlock
 ```
 
 The template is `data/vocabulary-template.csv`. Mark a row `reviewed` only
-after its Mongolian gloss, frequency band, and bilingual example have been
-checked. The app tracks each lemma as `seen`, `recalled`, or `used`; encountering
+after its Mongolian gloss, sense key, frequency band, and bilingual example have
+been checked. `sense_key` identifies the intended meaning for the lesson (for
+example, `cost-as-price` versus `cost-as-expense`); `usage_note` records the
+context or grammar constraint when a lemma has more than one Mongolian gloss.
+The app tracks each lemma as `seen`, `recalled`, or `used`; encountering
 a word in a passage does not automatically count it as mastered.
 
 Untranslated A2 candidates are kept separately in
@@ -86,8 +90,9 @@ glosses and import them into the catalog, run
 `npm run vocabulary:translate-a2`; those rows still require human review.
 
 Use `vocabulary:review` to see the release queue by CEFR level. It reports rows
-that still need a Mongolian gloss, frequency band, and bilingual examples; it
-does not mark anything reviewed automatically. Add `--output=data/review/a2.csv`
+that still need a Mongolian gloss, sense key, frequency band, bilingual examples,
+or a usage note for multi-meaning entries; it does not mark anything reviewed
+automatically. Add `--output=data/review/a2.csv`
 to create a spreadsheet-ready batch without changing the source catalog.
 
 `data/vocabulary.csv` remains the source of truth. The build command converts

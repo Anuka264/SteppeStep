@@ -15,7 +15,7 @@ function add({ id, lemma, mn, level, topic, exampleEn = "", exampleMn = "", kind
   seen.add(key);
   // Existing curriculum rows are a migration seed. A human must confirm the
   // frequency band and Mongolian/example quality before marking them reviewed.
-  rows.push([id, lemma, kind === "word" ? "word" : kind, mn, topic || "", level || "A1", "", exampleEn, exampleMn, "", "draft"]);
+  rows.push([id, lemma, kind === "word" ? "word" : kind, mn, topic || "", "", "", level || "A1", "", exampleEn, exampleMn, "", "draft"]);
 }
 
 for (const unit of UNITS) {
@@ -32,6 +32,6 @@ for (const unit of UNITS) {
 }
 
 mkdirSync(out.split(/[\\/]/).slice(0, -1).join("/") || ".", { recursive: true });
-const header = ["id", "lemma", "part_of_speech", "mongolian_gloss", "sense", "cefr_band", "frequency_band", "example_en", "example_mn", "collocations", "review_status"];
+const header = ["id", "lemma", "part_of_speech", "mongolian_gloss", "sense", "sense_key", "usage_note", "cefr_band", "frequency_band", "example_en", "example_mn", "collocations", "review_status"];
 writeFileSync(out, [header, ...rows].map((row) => row.map(csv).join(",")).join("\n") + "\n");
 console.log(`Exported ${rows.length} lemma rows to ${out}`);

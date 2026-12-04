@@ -20,7 +20,7 @@ for (let i = 0; i < text.length; i += 1) {
 }
 if (cell || row.length) { row.push(cell); rows.push(row); }
 
-const required = ["id", "lemma", "part_of_speech", "mongolian_gloss", "sense", "cefr_band", "frequency_band", "example_en", "example_mn", "collocations", "review_status"];
+const required = ["id", "lemma", "part_of_speech", "mongolian_gloss", "sense", "sense_key", "usage_note", "cefr_band", "frequency_band", "example_en", "example_mn", "collocations", "review_status"];
 const header = rows.shift() || [];
 const index = Object.fromEntries(header.map((name, i) => [name, i]));
 const missing = required.filter((name) => index[name] === undefined);
@@ -40,8 +40,11 @@ for (const [n, r] of rows.entries()) {
   if (!id || !lemma || !value(r, "mongolian_gloss")) {
     console.log(`✗ line ${line}: id, lemma, and Mongolian gloss are required`); errors += 1;
   }
-  if (reviewed && (!value(r, "example_en") || !value(r, "example_mn") || !value(r, "frequency_band"))) {
-    console.log(`✗ line ${line}: reviewed rows require bilingual examples and a frequency band`); errors += 1;
+  if (reviewed && (!value(r, "example_en") || !value(r, "example_mn") || !value(r, "frequency_band") || !value(r, "sense_key"))) {
+    console.log(`✗ line ${line}: reviewed rows require bilingual examples, a frequency band, and a sense_key`); errors += 1;
+  }
+  if (reviewed && value(r, "mongolian_gloss").includes("/") && !value(r, "usage_note")) {
+    console.log(`✗ line ${line}: multi-meaning reviewed rows require a usage_note`); errors += 1;
   }
   if (ids.has(id)) { console.log(`✗ line ${line}: duplicate id ${id}`); errors += 1; }
   if (lemmas.has(lemma.toLowerCase())) { console.log(`✗ line ${line}: duplicate lemma ${lemma}`); errors += 1; }

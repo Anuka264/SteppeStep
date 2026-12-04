@@ -38,13 +38,21 @@ if (requestedLevel && !levels.includes(requestedLevel)) throw new Error(`Unknown
 
 const missingForReview = (row) => [
   ["Mongolian gloss", "mongolian_gloss"],
+  ["sense key", "sense_key"],
   ["frequency band", "frequency_band"],
   ["English example", "example_en"],
   ["Mongolian example", "example_mn"],
-].filter(([, column]) => {
+  ].filter(([, column]) => {
   const current = value(row, column);
   return !current || current.includes("[МОНГОЛ") || current.includes("[REVIEW");
 }).map(([label]) => label);
+
+const needsUsageNote = (row) => {
+  const gloss = value(row, "mongolian_gloss");
+  const sense = value(row, "sense");
+  return (gloss.includes("/") || gloss.includes(";") || sense.includes("/") || sense.includes(";"))
+    && !value(row, "usage_note");
+};
 
 const counts = Object.fromEntries(levels.map((level) => [level, { total: 0, reviewed: 0, draft: 0, comingSoon: 0, needsReview: 0 }]));
 for (const row of selected) {
@@ -55,7 +63,7 @@ for (const row of selected) {
   if (status === "reviewed") counts[level].reviewed += 1;
   else if (status === "coming_soon") counts[level].comingSoon += 1;
   else counts[level].draft += 1;
-  if (status !== "reviewed" && missingForReview(row).length) counts[level].needsReview += 1;
+  if (status !== "reviewed" && (missingForReview(row).length || needsUsageNote(row))) counts[level].needsReview += 1;
 }
 
 console.log(`Vocabulary review queue: ${file}${requestedLevel ? ` · ${requestedLevel}` : ""}`);
@@ -79,6 +87,7 @@ if (!queue.length) {
   console.log(`\nRows to review: ${queue.length}`);
   for (const row of queue.slice(0, 20)) {
     const missing = missingForReview(row);
+    if (needsUsageNote(row)) missing.push("usage note for multiple meanings");
     console.log(`- ${value(row, "id")} · ${value(row, "lemma")} [${value(row, "cefr_band")}]${missing.length ? ` · missing: ${missing.join(", ")}` : ""}`);
   }
   if (queue.length > 20) console.log(`… and ${queue.length - 20} more. Use --level=A2 (or another level) to narrow the queue.`);

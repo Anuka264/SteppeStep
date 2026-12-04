@@ -16,7 +16,7 @@ for (const lemma of allCandidates) {
   const id = `W:${lemma}`;
   if (existingIds.has(id)) continue;
   existingIds.add(id);
-  additions.push([id, lemma, "a2-candidate", "A2", "", "", "", "", "needs_translation"]);
+  additions.push([id, lemma, "a2-candidate", "", "", "A2", "", "", "", "", "needs_translation"]);
 }
 const quote = (value) => `"${String(value).replaceAll('"', '""')}"`;
 if (additions.length) {

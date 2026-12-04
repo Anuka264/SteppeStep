@@ -27,6 +27,9 @@ function parseCsv(text) {
 const parsed = parseCsv(readFileSync(candidateFile, "utf8"));
 const header = parsed.shift() || [];
 const index = Object.fromEntries(header.map((name, i) => [name, i]));
+const required = ["id", "lemma", "sense", "sense_key", "usage_note", "cefr_band", "mongolian_gloss", "frequency_band", "example_en", "example_mn", "review_status"];
+const missing = required.filter((name) => index[name] === undefined);
+if (missing.length) throw new Error(`Missing candidate columns: ${missing.join(", ")}`);
 const rows = parsed;
 const catalogIds = new Set(readFileSync(vocabularyFile, "utf8").split(/\r?\n/).map((line) => line.match(/^"([^"]+)"/)?.[1]).filter(Boolean));
 const ids = new Set();
