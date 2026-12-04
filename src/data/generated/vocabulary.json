@@ -7616,5 +7616,18 @@
     "exampleMn": "",
     "collocations": [],
     "status": "draft"
+  },
+  {
+    "id": "W:supported",
+    "lemma": "supported",
+    "partOfSpeech": "word",
+    "mongolian": "дэмжигдсэн",
+    "sense": "evidence-fallacies",
+    "level": "C2",
+    "frequency": "",
+    "exampleEn": "",
+    "exampleMn": "",
+    "collocations": [],
+    "status": "draft"
   }
 ]

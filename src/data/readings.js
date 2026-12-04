@@ -159,4 +159,36 @@ export const READINGS = [
       { q: "What remains mandatory?", options: ["Attendance", "The weather", "The conclusion"], answer: "Attendance" },
     ],
   },
+  {
+    id: "c2-authors-claim",
+    level: "C2",
+    status: "coming_soon",
+    title: "The author's claim",
+    subtitle: "Rhetorical argument and qualification · coming soon",
+    text: "The author contends that the reform is necessary, but the central premise lacks complete validity. The findings are coherent and sometimes compelling, although the limitation is acknowledged only briefly. A careful reader should separate what the evidence proves from what the argument merely implies.",
+    wordIds: ["W:author", "W:contends", "W:reform", "W:premise", "W:lacks", "W:validity", "W:findings", "W:coherent", "W:compelling", "W:limitation", "W:acknowledged", "W:prove", "W:implies"],
+    glossary: {
+      author: "зохиогч", contends: "маргадаг", reform: "шинэчлэл", premise: "үндэслэл", lacks: "дутагддаг", validity: "хүчин төгөлдөр байдал", findings: "судалгааны дүгнэлтүүд", coherent: "уялдаатай", compelling: "итгэл үнэмшилтэй", limitation: "хязгаарлалт", acknowledged: "хүлээн зөвшөөрсөн", prove: "нотлох", implies: "далдуур илэрхийлдэг",
+    },
+    questions: [
+      { q: "What does the premise lack?", options: ["Complete validity", "A clear schedule", "A reliable device"], answer: "Complete validity" },
+      { q: "What should a careful reader separate?", options: ["Proof from implication", "The author from the reader", "The reform from the policy"], answer: "Proof from implication" },
+    ],
+  },
+  {
+    id: "c2-evidence-and-nuance",
+    level: "C2",
+    status: "coming_soon",
+    title: "Evidence and nuance",
+    subtitle: "Causal reasoning and logical fallacies · coming soon",
+    text: "A correlation may appear persuasive, but it does not prove causation. To infer a cause from a pattern, an argument must be logical and sufficiently supported. Otherwise, an apparent explanation may reflect a fallacy rather than a substantiated conclusion.",
+    wordIds: ["W:correlation", "W:apparent", "W:prove", "W:causation", "W:infer", "W:pattern", "W:logical", "W:sufficiently", "W:supported", "W:reflects", "W:fallacy", "W:substantiate", "W:conclusion"],
+    glossary: {
+      correlation: "хамаарал", apparent: "илэрхий мэт", prove: "нотлох", causation: "шалтгаант холбоо", infer: "дүгнэх", pattern: "хэв маяг", logical: "логик", sufficiently: "хангалттайгаар", supported: "дэмжигдсэн", reflects: "тусгадаг", fallacy: "логикийн алдаа", substantiate: "нотолгоогоор батлах", conclusion: "дүгнэлт",
+    },
+    questions: [
+      { q: "What does correlation not prove?", options: ["Causation", "A pattern", "A conclusion"], answer: "Causation" },
+      { q: "What can an apparent explanation reflect?", options: ["A fallacy", "A schedule", "A scholarship"], answer: "A fallacy" },
+    ],
+  },
 ];
