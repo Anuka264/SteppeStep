@@ -7603,5 +7603,18 @@
     "exampleMn": "",
     "collocations": [],
     "status": "draft"
+  },
+  {
+    "id": "W:organization",
+    "lemma": "organization",
+    "partOfSpeech": "word",
+    "mongolian": "байгууллага",
+    "sense": "advanced-collocations",
+    "level": "C1",
+    "frequency": "",
+    "exampleEn": "",
+    "exampleMn": "",
+    "collocations": [],
+    "status": "draft"
   }
 ]

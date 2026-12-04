@@ -127,4 +127,36 @@ export const READINGS = [
       { q: "What did the team include?", options: ["Evidence", "A new lesson", "A flight"], answer: "Evidence" },
     ],
   },
+  {
+    id: "c1-reading-evidence",
+    level: "C1",
+    status: "coming_soon",
+    title: "Reading the evidence",
+    subtitle: "Academic nominalisation and cautious evaluation · coming soon",
+    text: "The research analysis revealed a significant pattern in the data collected from several classes. However, the reliability of the outcome depends on the methodology and the size of the sample. The finding is arguably useful, but it should not be treated as a final conclusion.",
+    wordIds: ["W:research", "W:analysis", "W:revealed", "W:significant", "W:pattern", "W:data", "W:collected", "W:reliability", "W:outcome", "W:depends", "W:methodology", "W:arguably", "W:useful", "W:conclusion"],
+    glossary: {
+      research: "судалгаа", analysis: "шинжилгээ", revealed: "илрүүлсэн", significant: "чухал ач холбогдолтой", pattern: "хэв маяг", data: "өгөгдөл", collected: "цуглуулсан", reliability: "найдвартай байдал", outcome: "эцсийн үр дүн", depends: "хамаардаг", methodology: "арга зүй", arguably: "маргаж болохоор", useful: "хэрэгтэй", conclusion: "дүгнэлт",
+    },
+    questions: [
+      { q: "What did the analysis reveal?", options: ["A significant pattern", "A new policy", "A delayed flight"], answer: "A significant pattern" },
+      { q: "What does the outcome depend on?", options: ["The methodology and sample size", "The weather", "The deadline"], answer: "The methodology and sample size" },
+    ],
+  },
+  {
+    id: "c1-collaborative-policy",
+    level: "C1",
+    status: "coming_soon",
+    title: "A collaborative policy",
+    subtitle: "Formal register and advanced collocations · coming soon",
+    text: "A clear policy can foster trust and facilitate collaboration across an organization. Notwithstanding the potential risk, regular communication can mitigate confusion. The redesigned process is feasible, although attendance remains mandatory for every team.",
+    wordIds: ["W:policy", "W:foster", "W:trust", "W:facilitate", "W:collaboration", "W:organization", "W:notwithstanding", "W:risk", "W:communication", "W:mitigate", "W:redesigned", "W:feasible", "W:attendance", "W:mandatory"],
+    glossary: {
+      policy: "бодлого", foster: "дэмжин хөгжүүлэх", trust: "итгэл", facilitate: "хөнгөвчлөх", collaboration: "хамтын ажиллагаа", organization: "байгууллага", notwithstanding: "хэдий тийм боловч", risk: "эрсдэл", communication: "харилцаа", mitigate: "эрсдэлийг сааруулах", redesigned: "дахин загварчилсан", feasible: "хэрэгжих боломжтой", attendance: "ирц", mandatory: "шаардлагатай",
+    },
+    questions: [
+      { q: "What can a clear policy foster?", options: ["Trust", "A delay", "A sample"], answer: "Trust" },
+      { q: "What remains mandatory?", options: ["Attendance", "The weather", "The conclusion"], answer: "Attendance" },
+    ],
+  },
 ];

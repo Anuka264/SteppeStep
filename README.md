@@ -88,8 +88,8 @@ The graded-reading pilot is available from the student sidebar. It records
 passage exposure, provides clickable Mongolian glosses, and checks
 comprehension without promoting every encountered word to mastered
 vocabulary. The two A1 passages are reviewed and available; two A2, two B1,
-and two B2 passages are modeled as locked `coming_soon` content so they can be
-reviewed before release. Additional level-specific passages can be added to
+two B2, and two C1 passages are modeled as locked `coming_soon` content so
+they can be reviewed before release. Additional level-specific passages can be added to
 `src/data/readings.js` using the same structure.
 
 To release a change, push it to `main`:
