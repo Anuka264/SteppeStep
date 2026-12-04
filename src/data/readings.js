@@ -53,13 +53,13 @@ export const READINGS = [
     status: "coming_soon",
     title: "A weekend plan",
     subtitle: "Future plans and reasons · coming soon",
-    text: "This weekend, Bat is going to visit his friend. They are going to play a game if the weather is good. If it rains, they will stay at home and watch a film.",
-    wordIds: ["W:this", "W:weekend", "W:bat", "W:going", "W:visit", "W:friend", "W:play", "W:game", "W:if", "W:weather", "W:good", "W:rains", "W:stay", "W:home", "W:watch", "W:film"],
+    text: "This weekend, the student is going to visit a friend. They are going to play a game if the weather is good. If it rains, they will stay at home and watch a film.",
+    wordIds: ["W:this", "W:weekend", "W:student", "W:going", "W:visit", "W:friend", "W:play", "W:game", "W:if", "W:weather", "W:good", "W:rains", "W:stay", "W:home", "W:watch", "W:film"],
     glossary: {
-      this: "энэ", weekend: "амралтын өдөр", bat: "Бат", going: "... хийх гэж байгаа", visit: "зочлох", friend: "найз", play: "тоглох", game: "тоглоом", if: "хэрэв", weather: "цаг агаар", good: "сайн", rains: "бороо орвол", stay: "байх", home: "гэр", watch: "үзэх", film: "кино",
+      this: "энэ", weekend: "амралтын өдөр", student: "сурагч", going: "... хийх гэж байгаа", visit: "зочлох", friend: "найз", play: "тоглох", game: "тоглоом", if: "хэрэв", weather: "цаг агаар", good: "сайн", rains: "бороо орвол", stay: "байх", home: "гэр", watch: "үзэх", film: "кино",
     },
     questions: [
-      { q: "What will Bat do if the weather is good?", options: ["Play a game", "Watch a film", "Study at school"], answer: "Play a game" },
+      { q: "What will the student do if the weather is good?", options: ["Play a game", "Watch a film", "Study at school"], answer: "Play a game" },
       { q: "Where will they stay if it rains?", options: ["At home", "At school", "In a shop"], answer: "At home" },
     ],
   },
